@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقاييس التشتت — درس تفاعلي | الوحدة 4: الإحصاء</title>
+<style>
+:root{
+  --ink:#2b2650; --ink-soft:#5a5580; --paper:#ffffff;
+  --c1:#6c5ce7; --c1-soft:#a29bfe; --teal:#00b8a9; --teal-soft:#55efc4;
+  --amber:#f6b93b; --pink:#e84393; --pink-soft:#fd79a8; --green:#00b894;
+  --blue:#0984e3; --gold:#f39c12; --red:#d63031;
+  --radius:18px; --shadow:0 10px 30px rgba(43,38,80,.14);
+  --toolbar-h:56px; --navbar-h:60px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo','Tajawal','Segoe UI',Tahoma,'Noto Naskh Arabic','Amiri',Arial,sans-serif;
+  color:var(--ink); background:#f3f1fb; overflow:hidden;
+}
+button{font-family:inherit; cursor:pointer; border:none; outline:none}
+input,textarea,select{font-family:inherit; outline:none}
+.eq{direction:ltr; unicode-bidi:isolate; display:inline-block; font-family:'Cambria Math','STIX Two Math',Georgia,'Times New Roman',serif; letter-spacing:.5px}
+.eq b{font-weight:700}
+sub,sup{font-size:.68em}
+
+/* ===== Top toolbar ===== */
+#toolbar{
+  position:fixed; top:0; right:0; left:0; height:var(--toolbar-h); z-index:900;
+  display:flex; align-items:center; gap:6px; padding:0 10px;
+  background:linear-gradient(90deg,#2b2650,#443a8f); color:#fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.22);
+}
+#toolbar .tb-title{font-weight:800; font-size:clamp(12px,1.6vw,17px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#toolbar .tb-title small{display:block; font-weight:600; font-size:.72em; opacity:.85}
+.tbtn{
+  background:rgba(255,255,255,.12); color:#fff; border-radius:12px; padding:8px 10px;
+  font-size:clamp(14px,1.8vw,18px); line-height:1; transition:.2s; white-space:nowrap;
+}
+.tbtn:hover{background:rgba(255,255,255,.28); transform:translateY(-1px)}
+.tbtn.on{background:var(--amber); color:#3b2d00}
+#activeStudentChip{
+  display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.14);
+  border-radius:14px; padding:6px 12px; font-size:clamp(12px,1.5vw,15px); font-weight:700; max-width:190px;
+}
+#activeStudentChip .star{color:var(--amber)}
+#activeStudentChip span.nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#progressWrap{position:fixed; top:var(--toolbar-h); right:0; left:0; height:6px; background:#e5e1f5; z-index:890}
+#progressBar{height:100%; width:0; background:linear-gradient(90deg,var(--pink),var(--c1),var(--teal)); transition:width .4s ease; border-radius:0 0 0 6px}
+
+/* ===== Deck & slides ===== */
+#deck{position:fixed; inset:0; padding-top:calc(var(--toolbar-h) + 6px); padding-bottom:var(--navbar-h)}
+.slide{
+  position:absolute; inset:calc(var(--toolbar-h) + 6px) 0 var(--navbar-h) 0;
+  display:none; flex-direction:column; align-items:center; justify-content:flex-start;
+  overflow-y:auto; padding:clamp(14px,3vh,34px) clamp(12px,3vw,44px);
+}
+.slide.active{display:flex}
+.slide[data-theme="indigo"]{background:linear-gradient(160deg,#eceafc,#dcd6ff 55%,#cfd8ff)}
+.slide[data-theme="teal"]{background:linear-gradient(160deg,#e2fbf6,#cdf3ec 55%,#d9f4ff)}
+.slide[data-theme="amber"]{background:linear-gradient(160deg,#fff6df,#ffe9b8 55%,#ffe3ea)}
+.slide[data-theme="pink"]{background:linear-gradient(160deg,#fdeaf5,#fbd9ec 55%,#e8dcff)}
+.slide[data-theme="green"]{background:linear-gradient(160deg,#e3f9ee,#cdf3dd 55%,#d3f1ff)}
+.slide[data-theme="gold"]{background:linear-gradient(160deg,#fff3d6,#ffe7ae 55%,#ffd9c2)}
+@keyframes slideInR{from{opacity:0; transform:translateX(-46px)}to{opacity:1; transform:none}}
+@keyframes slideInL{from{opacity:0; transform:translateX(46px)}to{opacity:1; transform:none}}
+.slide.active.anim-r{animation:slideInR .45s ease both}
+.slide.active.anim-l{animation:slideInL .45s ease both}
+@keyframes popIn{from{opacity:0; transform:scale(.86)}to{opacity:1; transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0; transform:translateY(22px)}to{opacity:1; transform:none}}
+.pop{animation:popIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.fup{animation:fadeUp .6s ease both}
+.slide-inner{width:100%; max-width:1080px; display:flex; flex-direction:column; align-items:center; gap:clamp(10px,2vh,18px)}
+
+/* ===== Typography & cards ===== */
+.badge{
+  display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--ink);
+  border-radius:999px; padding:7px 18px; font-weight:800; font-size:clamp(12px,1.6vw,16px);
+  box-shadow:var(--shadow); border:2px solid rgba(108,92,231,.25);
+}
+.h1{font-size:clamp(24px,5vw,52px); font-weight:900; text-align:center; margin:0; line-height:1.35}
+.h2{font-size:clamp(19px,3.2vw,34px); font-weight:900; text-align:center; margin:0; line-height:1.4}
+.lead{font-size:clamp(15px,2.2vw,22px); font-weight:600; color:var(--ink-soft); text-align:center; line-height:1.9; margin:0}
+.card{
+  background:var(--paper); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:clamp(12px,2vw,22px); width:100%;
+}
+.card.tint{border:2px solid rgba(108,92,231,.18)}
+.note-box{
+  background:#fff8e1; border:2px dashed var(--amber); border-radius:var(--radius);
+  padding:clamp(10px,1.8vw,18px); font-size:clamp(14px,2vw,19px); line-height:1.95; width:100%;
+}
+.def-box{
+  background:#eaf7ff; border:2px solid #74b9ff; border-radius:var(--radius);
+  padding:clamp(12px,2vw,20px); font-size:clamp(15px,2.2vw,21px); font-weight:700; line-height:2; width:100%;
+}
+.kw{background:linear-gradient(transparent 62%,#ffe08a 62%); font-weight:800; padding:0 3px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.6vw,18px); width:100%}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(10px,1.6vw,16px); width:100%}
+.grid4{display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(10px,1.6vw,14px); width:100%}
+@media (max-width:760px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+
+/* ===== Buttons ===== */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(135deg,var(--c1),#8e7bff); color:#fff; font-weight:800;
+  font-size:clamp(15px,2vw,20px); padding:12px 26px; border-radius:16px;
+  box-shadow:0 8px 20px rgba(108,92,231,.35); transition:.2s;
+}
+.btn:hover{transform:translateY(-2px) scale(1.02)}
+.btn:active{transform:scale(.97)}
+.btn.green{background:linear-gradient(135deg,#00b894,#55efc4); box-shadow:0 8px 20px rgba(0,184,148,.3)}
+.btn.amber{background:linear-gradient(135deg,#f39c12,#f6b93b); color:#4a2f00; box-shadow:0 8px 20px rgba(243,156,18,.3)}
+.btn.pink{background:linear-gradient(135deg,#e84393,#fd79a8); box-shadow:0 8px 20px rgba(232,67,147,.3)}
+.btn.blue{background:linear-gradient(135deg,#0984e3,#74b9ff); box-shadow:0 8px 20px rgba(9,132,227,.3)}
+.btn.ghost{background:#fff; color:var(--ink); border:2px solid var(--c1-soft); box-shadow:var(--shadow)}
+.btn.big{font-size:clamp(17px,2.6vw,26px); padding:16px 40px; border-radius:20px}
+.btn:disabled{opacity:.55; cursor:not-allowed; transform:none}
+.btn-row{display:flex; flex-wrap:wrap; gap:10px; justify-content:center}
+
+/* ===== MCQ options ===== */
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{
+  background:#fff; border:3px solid #e4e0f7; border-radius:16px; padding:14px 18px;
+  font-size:clamp(15px,2vw,20px); font-weight:700; text-align:center; transition:.18s; line-height:1.7;
+}
+.opt:hover{border-color:var(--c1-soft); transform:translateY(-2px); box-shadow:var(--shadow)}
+.opt.ok{background:#e6fff3; border-color:var(--green); color:#00775c}
+.opt.bad{background:#ffecec; border-color:var(--red); color:#8a1010; animation:shake .4s}
+.opt.locked{pointer-events:none}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+
+/* ===== Inputs ===== */
+.ans-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; width:100%}
+.ans-input{
+  font-size:clamp(16px,2.4vw,24px); font-weight:800; text-align:center; width:min(220px,60vw);
+  padding:12px 14px; border-radius:14px; border:3px solid #d6d1f2; background:#fff; color:var(--ink);
+}
+.ans-input:focus{border-color:var(--c1)}
+.ans-input.ok{border-color:var(--green); background:#e6fff3}
+.ans-input.bad{border-color:var(--red); background:#ffecec; animation:shake .4s}
+
+/* ===== Feedback ===== */
+.fb{width:100%; border-radius:14px; padding:12px 16px; font-weight:800; font-size:clamp(14px,2vw,19px); display:none; line-height:1.9}
+.fb.show{display:block; animation:popIn .35s both}
+.fb.good{background:#e6fff3; border:2px solid var(--green); color:#00694e}
+.fb.bad{background:#fff0f0; border:2px solid var(--red); color:#8a1010}
+.fb.info{background:#eaf4ff; border:2px solid #74b9ff; color:#084d8a}
+
+/* ===== Reveal steps ===== */
+.reveal-steps{display:flex; flex-direction:column; gap:12px; width:100%}
+.rstep{opacity:.25; filter:grayscale(.6); transition:.45s; background:#fff; border-radius:var(--radius); padding:clamp(10px,1.8vw,18px); border:2px solid #e8e4fa; font-size:clamp(14px,2vw,20px); line-height:2}
+.rstep.shown{opacity:1; filter:none; border-color:var(--c1-soft); animation:fadeUp .5s both}
+
+/* ===== Tables ===== */
+.tbl-wrap{width:100%; overflow-x:auto; border-radius:14px}
+table.tt{border-collapse:collapse; width:100%; min-width:420px; background:#fff; border-radius:14px; overflow:hidden}
+table.tt th{background:linear-gradient(135deg,var(--c1),#8e7bff); color:#fff; font-weight:800; padding:10px 12px; font-size:clamp(12px,1.7vw,17px)}
+table.tt td{border:1px solid #eceafc; padding:10px 12px; text-align:center; font-weight:700; font-size:clamp(13px,1.8vw,18px)}
+table.tt tr:nth-child(even) td{background:#f8f7ff}
+
+/* ===== Plots (SVG) ===== */
+.plot{width:100%; background:#fff; border-radius:14px; padding:8px 4px; border:2px solid #eceafc; direction:ltr}
+.plot svg{width:100%; height:auto; display:block}
+
+/* ===== Wheel ===== */
+.wheel-zone{display:flex; flex-direction:column; align-items:center; gap:14px; width:100%}
+#wheelBox{position:relative; width:min(300px,72vw); aspect-ratio:1}
+#wheelSvg{width:100%; height:100%; transition:transform 4.6s cubic-bezier(.12,.72,.03,1)}
+#wheelPointer{position:absolute; top:-6px; left:50%; transform:translateX(-50%); font-size:34px; z-index:2; filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.wq-card{display:none; width:100%}
+.wq-card.show{display:block; animation:popIn .4s both}
+
+/* ===== Flip cards ===== */
+.flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%; max-width:840px}
+@media (max-width:640px){.flip-grid{grid-template-columns:1fr}}
+.flip{perspective:1200px; height:230px; cursor:pointer}
+.flip .inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.3,1.2,.4,1)}
+.flip.flipped .inner{transform:rotateY(180deg)}
+.flip .face{
+  position:absolute; inset:0; backface-visibility:hidden; border-radius:18px; padding:14px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;
+}
+.flip .front{background:linear-gradient(135deg,#4a3f8f,#6c5ce7); color:#fff; font-size:clamp(15px,2vw,21px); font-weight:800; box-shadow:var(--shadow)}
+.flip .back{background:#fff; transform:rotateY(180deg); overflow-y:auto; border:3px solid var(--c1-soft); font-size:clamp(12px,1.7vw,17px); line-height:1.9}
+.flip .face .emoji{font-size:clamp(28px,5vw,44px)}
+
+/* ===== Surprise boxes ===== */
+.boxes{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; width:100%; max-width:760px}
+@media (max-width:560px){.boxes{grid-template-columns:1fr}}
+.sbox{
+  background:linear-gradient(160deg,#f6b93b,#f39c12); border-radius:18px; padding:18px 12px; text-align:center;
+  color:#4a2f00; font-weight:900; font-size:clamp(14px,2vw,19px); box-shadow:0 10px 24px rgba(243,156,18,.35); transition:.25s; min-height:130px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+}
+.sbox .emoji{font-size:clamp(30px,5vw,46px)}
+.sbox:hover{transform:translateY(-5px) rotate(-1deg)}
+.sbox.done{background:linear-gradient(160deg,#b2bec3,#dfe6e9); opacity:.75}
+.sbox.q{display:none}
+.sbox.q.show{display:flex; animation:popIn .4s both}
+
+/* ===== Matching ===== */
+.match-zone{display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%; max-width:900px}
+@media (max-width:640px){.match-zone{grid-template-columns:1fr}}
+.mcol{display:flex; flex-direction:column; gap:10px}
+.mchip{background:#fff; border:3px solid #e4e0f7; border-radius:14px; padding:12px 14px; font-weight:800; font-size:clamp(13px,1.8vw,18px); text-align:center; transition:.2s; line-height:1.7}
+.mchip.sel{border-color:var(--amber); background:#fff8e1; transform:scale(1.03)}
+.mchip.paired{border-color:var(--green); background:#e6fff3; pointer-events:none}
+.mchip.err{animation:shake .4s; border-color:var(--red)}
+
+/* ===== Escape room ===== */
+.doors{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; width:100%}
+@media (max-width:640px){.doors{grid-template-columns:1fr}}
+.door{background:linear-gradient(160deg,#6c5ce7,#4834d4); color:#fff; border-radius:18px; padding:16px 12px; text-align:center; font-weight:800; box-shadow:var(--shadow); transition:.3s; display:flex; flex-direction:column; gap:8px; align-items:center}
+.door .dnum{font-size:clamp(26px,4vw,40px)}
+.door.locked{filter:grayscale(.75) brightness(.8)}
+.door.open{background:linear-gradient(160deg,#00b894,#55efc4); color:#005c46}
+.door.act{outline:4px solid var(--amber); outline-offset:3px}
+.dq{display:none; width:100%}
+.dq.show{display:block; animation:popIn .4s both}
+#treasure{display:none; text-align:center; width:100%}
+#treasure.show{display:block; animation:popIn .6s both}
+
+/* ===== Concept map (summary) ===== */
+.cmap{display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%}
+@media (max-width:680px){.cmap{grid-template-columns:1fr}}
+.cnode{background:#fff; border-radius:16px; padding:14px 16px; border-top:6px solid var(--c1); box-shadow:var(--shadow); font-size:clamp(13px,1.9vw,18px); line-height:2}
+.cnode b{font-size:1.05em}
+.cnode.c1{border-top-color:var(--c1)} .cnode.c2{border-top-color:var(--teal)}
+.cnode.c3{border-top-color:var(--amber)} .cnode.c4{border-top-color:var(--pink)}
+.cnode.c5{border-top-color:var(--green)} .cnode.c6{border-top-color:var(--blue)}
+
+/* ===== Quiz (final) ===== */
+#quizPager{width:100%; display:flex; flex-direction:column; gap:14px; align-items:center}
+#quizQBox{width:100%}
+.quiz-q{font-size:clamp(16px,2.4vw,24px); font-weight:800; line-height:2; text-align:center; width:100%}
+#quizDots{display:flex; flex-wrap:wrap; gap:6px; justify-content:center}
+.qdot{width:26px; height:26px; border-radius:50%; background:#fff; border:2px solid #c9c3ee; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center}
+.qdot.cur{border-color:var(--c1); background:var(--c1); color:#fff}
+.qdot.right{background:var(--green); border-color:var(--green); color:#fff}
+.qdot.wrong{background:var(--red); border-color:var(--red); color:#fff}
+#quizResult{display:none; width:100%; text-align:center}
+#quizResult.show{display:block; animation:popIn .5s both}
+.score-ring{width:min(220px,60vw); margin:0 auto}
+
+/* ===== Cover ===== */
+#coverArt{font-size:clamp(60px,12vw,120px); line-height:1; filter:drop-shadow(0 10px 18px rgba(108,92,231,.35))}
+.cover-chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+.chip{background:#fff; border:2px solid var(--c1-soft); color:var(--ink); border-radius:999px; padding:6px 16px; font-weight:800; font-size:clamp(12px,1.6vw,16px); box-shadow:var(--shadow)}
+
+/* ===== Outcome slide ===== */
+.outcome-card{background:linear-gradient(135deg,#eaf7ff,#f2ecff); border:3px solid var(--c1-soft); border-radius:var(--radius); padding:clamp(14px,2vw,22px); width:100%; font-size:clamp(15px,2.2vw,21px); line-height:2; font-weight:700}
+.outcome-card .oc-title{display:flex; align-items:center; gap:10px; font-size:1.1em; font-weight:900; color:#4a3aa0; margin-bottom:6px}
+
+/* ===== Bottom navbar ===== */
+#navbar{
+  position:fixed; bottom:0; right:0; left:0; height:var(--navbar-h); z-index:900;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 12px;
+  background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-top:1.5px solid #e5e1f5;
+}
+#navbar .navmid{display:flex; align-items:center; gap:10px}
+.navbtn{
+  background:linear-gradient(135deg,var(--c1),#8e7bff); color:#fff; font-weight:900;
+  border-radius:14px; padding:10px 20px; font-size:clamp(14px,1.9vw,18px); transition:.2s; box-shadow:0 6px 16px rgba(108,92,231,.3);
+}
+.navbtn:hover{transform:translateY(-2px)}
+.navbtn:disabled{opacity:.4; box-shadow:none}
+#slideCounter{font-weight:800; font-size:clamp(13px,1.7vw,17px); color:var(--ink-soft); white-space:nowrap}
+
+/* ===== Overlays / modals ===== */
+.overlay{position:fixed; inset:0; background:rgba(30,25,70,.55); z-index:1000; display:none; align-items:center; justify-content:center; padding:16px}
+.overlay.show{display:flex; animation:fadeUp .25s both}
+.modal{
+  background:#fff; border-radius:22px; width:min(760px,96vw); max-height:88vh; overflow-y:auto;
+  padding:clamp(14px,2.5vw,26px); box-shadow:0 24px 60px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:14px;
+}
+.modal h3{margin:0; font-size:clamp(18px,2.6vw,26px); font-weight:900; text-align:center}
+.modal .close-x{position:sticky; top:0; align-self:flex-start; background:#f1eefc; color:var(--ink); border-radius:12px; padding:6px 14px; font-weight:900; z-index:2}
+.menu-sec{display:flex; flex-direction:column; gap:8px}
+.menu-sec h4{margin:2px 0 0; color:var(--ink-soft); font-size:clamp(13px,1.8vw,16px); display:flex; align-items:center; gap:8px}
+.menu-links{display:flex; flex-wrap:wrap; gap:8px}
+.mlink{background:#f6f4ff; border:2px solid #e4e0f7; border-radius:12px; padding:8px 14px; font-weight:800; font-size:clamp(12px,1.6vw,15px); color:var(--ink); transition:.2s}
+.mlink:hover{background:var(--c1); color:#fff; border-color:var(--c1)}
+.mlink.cur{background:var(--c1); color:#fff; border-color:var(--c1)}
+
+/* ===== Students panel ===== */
+.stu-list{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media (max-width:640px){.stu-list{grid-template-columns:1fr}}
+.stu-card{display:flex; align-items:center; gap:8px; background:#f8f7ff; border:2px solid #e8e4fa; border-radius:14px; padding:8px 10px}
+.stu-card.active{border-color:var(--amber); background:#fff8e1}
+.stu-card .nm{flex:1; font-weight:800; font-size:clamp(13px,1.7vw,16px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stu-card .pts{background:var(--c1); color:#fff; border-radius:10px; padding:4px 10px; font-weight:900; min-width:44px; text-align:center; font-size:clamp(12px,1.6vw,15px)}
+.pt-btn{width:32px; height:32px; border-radius:10px; font-weight:900; font-size:15px; flex:none}
+.pt-btn.plus{background:#e6fff3; color:#00875f; border:2px solid var(--green)}
+.pt-btn.minus{background:#ffecec; color:#a31d1d; border:2px solid var(--red)}
+.pt-btn.star{background:#fff8e1; border:2px solid var(--amber); font-size:16px}
+.pt-btn.star.on{background:var(--amber)}
+.add-row{display:flex; gap:8px; flex-wrap:wrap}
+.add-row input{flex:1; min-width:150px; border:2px solid #d6d1f2; border-radius:12px; padding:10px 12px; font-size:15px; font-weight:700}
+#randomResult{
+  display:none; background:linear-gradient(135deg,#fff8e1,#ffe9b8); border:3px solid var(--amber); border-radius:18px;
+  padding:16px; text-align:center; font-size:clamp(20px,3.4vw,30px); font-weight:900; animation:popIn .4s both;
+}
+#randomResult.show{display:block}
+#randomResult .rname{color:#a05a00; text-decoration:underline}
+
+/* ===== Timer ===== */
+#timerFace{font-size:clamp(38px,7vw,64px); font-weight:900; text-align:center; direction:ltr; color:var(--c1)}
+#timerFace.warn{color:var(--red); animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.timer-presets{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+
+/* ===== Toast ===== */
+#toast{
+  position:fixed; bottom:calc(var(--navbar-h) + 12px); right:50%; transform:translateX(50%);
+  background:#2b2650; color:#fff; border-radius:999px; padding:10px 22px; font-weight:800;
+  font-size:clamp(13px,1.8vw,17px); z-index:1200; opacity:0; pointer-events:none; transition:.35s; box-shadow:0 10px 26px rgba(0,0,0,.3); max-width:92vw; text-align:center;
+}
+#toast.show{opacity:1; transform:translateX(50%) translateY(-6px)}
+
+/* ===== Confetti ===== */
+#confettiCanvas{position:fixed; inset:0; pointer-events:none; z-index:1500}
+
+/* ===== Reflection ===== */
+.ref-block{width:100%; display:flex; flex-direction:column; gap:8px}
+.ref-q{font-weight:900; font-size:clamp(15px,2vw,20px)}
+.ref-chips{display:flex; flex-wrap:wrap; gap:8px}
+.rchip{background:#fff; border:2px solid #d6d1f2; border-radius:999px; padding:8px 16px; font-weight:800; font-size:clamp(12px,1.6vw,15px); transition:.2s}
+.rchip.sel{background:var(--c1); color:#fff; border-color:var(--c1)}
+.ref-text{width:100%; border:2px solid #d6d1f2; border-radius:14px; padding:10px 14px; font-size:clamp(13px,1.8vw,16px); min-height:64px; resize:vertical}
+
+/* ===== Stars & celebration ===== */
+.stars{font-size:clamp(28px,5vw,44px); letter-spacing:6px}
+.big-emoji{font-size:clamp(46px,9vw,90px); line-height:1.2}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.floaty{animation:floaty 3s ease-in-out infinite}
+#finalScore{font-size:clamp(30px,6vw,54px); font-weight:900; color:var(--c1); direction:ltr}
+
+/* ===== Reduced motion ===== */
+body.reduce-motion *{animation:none!important; transition:none!important}
+
+/* small screens */
+@media (max-width:700px){
+  :root{--toolbar-h:50px}
+  #toolbar{gap:4px; padding:0 8px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none}
+  #toolbar::-webkit-scrollbar{display:none}
+  #toolbar .tb-title{display:none}
+  #toolbar > *{flex:none}
+  #activeStudentChip{max-width:120px}
+  .tbtn{padding:8px 9px}
+  .tbtn{white-space:nowrap}
+}
+@media (max-width:640px){
+  .tbtn{padding:7px 8px}
+  #activeStudentChip{max-width:105px}
+  .flip{height:250px}
+}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div id="toast"></div>
+
+<header id="toolbar">
+  <button class="tbtn" id="btnMenu" title="قائمة الدرس">☰ الدرس</button>
+  <div class="tb-title">مقاييس التشتت<small>الجزء الأول: المدى والمدى الربيعي — الوحدة 4: الإحصاء</small></div>
+  <div style="flex:1"></div>
+  <div id="activeStudentChip" title="الطالبة المشاركة الحالية"><span class="star">⭐</span><span class="nm">اختاري طالبة</span></div>
+  <button class="tbtn" id="btnStudents" title="لوحة الطالبات والنقاط">🏆 النقاط</button>
+  <button class="tbtn" id="btnTimer" title="مؤقت الأنشطة">⏱️</button>
+  <button class="tbtn on" id="btnSound" title="تشغيل/إيقاف المؤثرات الصوتية">🔊</button>
+  <button class="tbtn" id="btnMusic" title="موسيقى هادئة (اختياري)">🎵</button>
+  <button class="tbtn" id="btnMotion" title="تقليل الحركة">🌀</button>
+  <button class="tbtn" id="btnFull" title="ملء الشاشة">⛶</button>
+  <button class="tbtn" id="btnRestart" title="إعادة تشغيل العرض">↻</button>
+</header>
+<div id="progressWrap"><div id="progressBar"></div></div>
+
+<div id="deck">
+<!-- ======================= الشريحة 1: الغلاف ======================= -->
+<section class="slide" data-theme="indigo" data-sec="start">
+  <div class="slide-inner">
+    <div class="badge fup">🧮 رياضيات — الوحدة 4: الإحصاء</div>
+    <div id="coverArt" class="floaty">📊✨</div>
+    <h1 class="h1 fup" style="animation-delay:.15s">مقاييس التشتت</h1>
+    <p class="lead fup" style="animation-delay:.3s">(الجزء الأول: <span class="kw">المدى</span> و<span class="kw">المدى الربيعي</span>)</p>
+    <div class="cover-chips fup" style="animation-delay:.4s">
+      <span class="chip">📚 الفصل الأول: مقاييس التشتت</span>
+      <span class="chip">🎯 درس تفاعلي بالألعاب والمسابقات</span>
+      <span class="chip">🏆 نظام نقاط للطالبات</span>
+    </div>
+    <p class="lead fup" style="animation-delay:.5s">أهلًا بكِ يا بطلات! رحلة ممتعة اليوم نكتشف فيها كيف نقيس<br>مدى <b>تقارب</b> البيانات أو <b>تباعدها</b>… بالألعاب والتحديات والنقاط! 🚀</p>
+    <button class="btn big pink fup" style="animation-delay:.65s" data-goto="1" data-sound="win">🚀 ابدئي الرحلة التعليمية</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 2: تعليمات المراجعة القبلية ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">🔁 المرحلة الأولى: المراجعة القبلية</div>
+    <h2 class="h2">تذكّري ما درستِه سابقًا!</h2>
+    <div class="note-box">
+      درستِ سابقًا بعض المقاييس الإحصائية التي تُعدّ من <b>مقاييس النزعة المركزية</b>، وهي:
+      <b>الوسط الحسابي، والوسيط، والمنوال</b>، وتعلّمتِ أن كلاً منها يعطي وصفًا للبيانات الإحصائية من خلال تمثيل
+      <b>قيمة عددية واحدة</b> تتمركز حولها باقي القيم.
+    </div>
+    <div class="card tint">
+      <p class="lead" style="text-align:right">قبل أن نبدأ درسنا الجديد، لدينا <b>6 أسئلة سريعة</b> تتذكرين فيها هذه المهارات:</p>
+      <div class="cover-chips" style="justify-content:flex-start">
+        <span class="chip">✅ اختياري من متعدد</span><span class="chip">✅ صح أو خطأ</span><span class="chip">✅ إكمال الفراغ</span>
+      </div>
+      <p class="lead" style="text-align:right">كل إجابة صحيحة = <b>+2 نقاط</b> للطالبة المشاركة ⭐ — وأنتِ دائمًا تستطيعين المحاولة مرة أخرى!</p>
+    </div>
+    <button class="btn big" data-goto="2" data-sound="click">🏁 هيّا نبدأ المراجعة</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 3: مراجعة 1 (وسط حسابي) ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">مراجعة — سؤال 1 من 6</div>
+    <h2 class="h2">أوجدي الوسط الحسابي 🔢</h2>
+    <div class="card tint">
+      <p class="quiz-q">الوسط الحسابي لمجموعة القيم: <span class="eq"><b>2 ، 4 ، 6 ، 8</b></span> يساوي:</p>
+      <div class="opts" data-qid="rev1" data-pts="2">
+        <button class="opt">4</button>
+        <button class="opt" data-ok="1">5</button>
+        <button class="opt">6</button>
+        <button class="opt">8</button>
+      </div>
+    </div>
+    <div class="fb" id="fb_rev1"></div>
+    <div class="note-box" style="display:none" id="sol_rev1">
+      💡 <b>التذكير:</b> الوسط الحسابي لمجموعة من القيم = مجموع هذه القيم ÷ عددها = <span class="eq">(2+4+6+8) ÷ 4 = 20 ÷ 4 = <b style="color:#00b894">5</b></span>
+    </div>
+    <button class="btn green" data-goto="3" data-sound="click">السؤال التالي ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 4: مراجعة 2 (الوسيط) ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">مراجعة — سؤال 2 من 6</div>
+    <h2 class="h2">أوجدي الوسيط 📏</h2>
+    <div class="card tint">
+      <p class="quiz-q">الوسيط لمجموعة القيم: <span class="eq"><b>15 ، 9 ، 21 ، 3 ، 7</b></span><br>بعد ترتيبها تصاعديًا هو:</p>
+      <div class="opts" data-qid="rev2" data-pts="2">
+        <button class="opt">3</button>
+        <button class="opt">7</button>
+        <button class="opt" data-ok="1">9</button>
+        <button class="opt">15</button>
+      </div>
+    </div>
+    <div class="fb" id="fb_rev2"></div>
+    <div class="note-box" style="display:none" id="sol_rev2">
+      💡 <b>التذكير:</b> الوسيط هو القيمة التي تتوسط مجموعة القيم بعد ترتيبها تصاعديًا أو تنازليًا.
+      بالترتيب: <span class="eq">3 ، 7 ، <b style="color:#00b894">9</b> ، 15 ، 21</span> — القيمة الوسطى هي <b>9</b>.
+    </div>
+    <button class="btn green" data-goto="4" data-sound="click">السؤال التالي ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 5: مراجعة 3 (المنوال) ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">مراجعة — سؤال 3 من 6</div>
+    <h2 class="h2">أوجدي المنوال 🌟</h2>
+    <div class="card tint">
+      <p class="quiz-q">المنوال لمجموعة القيم: <span class="eq"><b>5 ، 8 ، 5 ، 9 ، 12 ، 5</b></span> هو:</p>
+      <div class="opts" data-qid="rev3" data-pts="2">
+        <button class="opt" data-ok="1">5</button>
+        <button class="opt">8</button>
+        <button class="opt">9</button>
+        <button class="opt">12</button>
+      </div>
+    </div>
+    <div class="fb" id="fb_rev3"></div>
+    <div class="note-box" style="display:none" id="sol_rev3">
+      💡 <b>التذكير:</b> المنوال هو القيمة الأكثر شيوعًا (التكرار الأكبر) بين هذه القيم — القيمة <b>5</b> تكررت 3 مرات!
+    </div>
+    <button class="btn green" data-goto="5" data-sound="click">السؤال التالي ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 6: مراجعة 4 (صح/خطأ) ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">مراجعة — سؤال 4 من 6</div>
+    <h2 class="h2">صحيحة أم خاطئة؟ 🤔</h2>
+    <div class="card tint">
+      <p class="quiz-q">«لإيجاد الوسيط لمجموعة من القيم، يجب ترتيب القيم تصاعديًا أو تنازليًا أولًا»</p>
+      <div class="opts" data-qid="rev4" data-pts="2">
+        <button class="opt" data-ok="1">✅ عبارة صحيحة</button>
+        <button class="opt">❌ عبارة خاطئة</button>
+      </div>
+    </div>
+    <div class="fb" id="fb_rev4"></div>
+    <div class="note-box" style="display:none" id="sol_rev4">
+      💡 <b>التذكير:</b> نعم! الوسيط لمجموعة من القيم هو القيمة التي تتوسطها بعد <b>ترتيبها تصاعديًا أو تنازليًا</b>.
+    </div>
+    <button class="btn green" data-goto="6" data-sound="click">السؤال التالي ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 7: مراجعة 5 (إكمال) ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">مراجعة — سؤال 5 من 6</div>
+    <h2 class="h2">أكملي الفراغ ✏️</h2>
+    <div class="card tint">
+      <p class="quiz-q">الوسط الحسابي لمجموعة من القيم = مجموع هذه القيم ÷ <span style="color:var(--pink)">............</span></p>
+      <div class="ans-row" data-qid="rev5" data-pts="2" data-accept="عددها,عدد القيم,عدد هذه القيم">
+        <input class="ans-input" type="text" placeholder="اكتبي الإجابة هنا" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+    </div>
+    <div class="fb" id="fb_rev5"></div>
+    <div class="note-box" style="display:none" id="sol_rev5">
+      💡 <b>التذكير:</b> المتوسط الحسابي لمجموعة من القيم = <b>مجموع هذه القيم ÷ عددها</b>.
+    </div>
+    <button class="btn green" data-goto="7" data-sound="click">السؤال التالي ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 8: مراجعة 6 (بطاقة) ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">مراجعة — سؤال 6 من 6</div>
+    <h2 class="h2">اختاري البطاقة الصحيحة 🃏</h2>
+    <div class="card tint">
+      <p class="quiz-q">القيمة <b>الأكثر شيوعًا</b> بين قيم مجموعة البيانات تسمى:</p>
+      <div class="opts" data-qid="rev6" data-pts="2">
+        <button class="opt">الوسيط</button>
+        <button class="opt" data-ok="1">المنوال</button>
+        <button class="opt">الوسط الحسابي</button>
+        <button class="opt">القيمة العظمى</button>
+      </div>
+    </div>
+    <div class="fb" id="fb_rev6"></div>
+    <div class="note-box" style="display:none" id="sol_rev6">
+      💡 <b>التذكير:</b> المنوال لمجموعة من القيم هو القيمة <b>الأكثر شيوعًا</b> بين هذه القيم.
+    </div>
+    <button class="btn green" data-goto="8" data-sound="click">شاهدي نتيجة المراجعة 🎯</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 9: نتيجة المراجعة ======================= -->
+<section class="slide" data-theme="teal" data-sec="review">
+  <div class="slide-inner">
+    <div class="badge">📊 نتيجة المراجعة القبلية</div>
+    <div class="big-emoji" id="revEmoji">🎉</div>
+    <div class="h2" id="revScore">جاري حساب النتيجة…</div>
+    <div class="card tint" style="max-width:640px">
+      <p class="lead" id="revMsg"></p>
+    </div>
+    <p class="lead">مهاراتك السابقة ممتازة! الآن… جاهزة للتحدي القادم؟ 😉</p>
+    <button class="btn big amber" data-goto="9" data-sound="win">🧩 إلى نشاط التهيئة المثير</button>
+  </div>
+</section>
+<!-- ======================= الشريحة 10: التهيئة — لغز المجموعتين ======================= -->
+<section class="slide" data-theme="amber" data-sec="teaser">
+  <div class="slide-inner">
+    <div class="badge">🧩 التهيئة: لغز المجموعتين الغامضتين</div>
+    <h2 class="h2">مجموعتان في مسابقة حسابية… من الأفضل؟ 🕵️‍♀️</h2>
+    <div class="note-box">
+      شاركت مجموعتان من الطلاب في <b>مسابقة حسابية</b> تتكون من 5 أسئلة، وكانت درجاتهما كالآتي:
+    </div>
+    <div class="grid2">
+      <div class="card" style="border-top:6px solid var(--blue)">
+        <h3 style="margin:0 0 8px; text-align:center">المجموعة <span class="eq">A</span> 🔵</h3>
+        <p style="text-align:center; font-size:clamp(17px,2.6vw,24px); font-weight:900; margin:0" class="eq">65 ، 56 ، 65 ، 65 ، 59</p>
+      </div>
+      <div class="card" style="border-top:6px solid var(--pink)">
+        <h3 style="margin:0 0 8px; text-align:center">المجموعة <span class="eq">B</span> 🔴</h3>
+        <p style="text-align:center; font-size:clamp(17px,2.6vw,24px); font-weight:900; margin:0" class="eq">65 ، 99 ، 53 ، 65 ، 28</p>
+      </div>
+    </div>
+    <div class="card tint">
+      <p class="lead" style="text-align:right">عند حساب <b>الوسط الحسابي</b> و<b>الوسيط</b> و<b>المنوال</b> لدرجات الطلاب في كل مجموعة على حدة، نجد النتائج الموضحة في الجدول التالي:</p>
+      <div class="tbl-wrap">
+        <table class="tt">
+          <tr><th></th><th>الوسط الحسابي</th><th>الوسيط</th><th>المنوال</th></tr>
+          <tr><td style="color:var(--blue)">المجموعة <span class="eq">A</span></td><td>62</td><td>65</td><td>65</td></tr>
+          <tr><td style="color:var(--pink)">المجموعة <span class="eq">B</span></td><td>62</td><td>65</td><td>65</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q">🤔 المجموعتان لهما نفس مقاييس النزعة المركزية تمامًا! فهل هما متشابهتان فعلًا؟<br>اختاري ما تشاهدينه في الدرجات:</p>
+      <div class="btn-row">
+        <button class="btn blue" id="teaserA">🔵 الأداء متشابه في المجموعتين</button>
+        <button class="btn pink" id="teaserB">🔴 هناك فرق واضح بين المجموعتين!</button>
+      </div>
+      <div class="fb" id="fb_teaser"></div>
+    </div>
+    <div id="teaserHint" style="display:none; width:100%">
+      <div class="def-box">
+        🔍 <b>التلميح الأول:</b> انظري جيدًا إلى أكبر وأصغر درجة في كل مجموعة:<br>
+        درجات الطلاب بالمجموعة <span class="eq">A</span> تتراوح بين <b>56</b> و<b>65</b> 📊<br>
+        أما درجات الطلاب بالمجموعة <span class="eq">B</span> فتتراوح بين <b>28</b> و<b>99</b> 😲
+      </div>
+      <div class="note-box">
+        <b>أي أن:</b> درجات المجموعة <span class="eq">A</span> أكثر <b>تقاربًا</b> من درجات المجموعة <span class="eq">B</span>،
+        ودرجات المجموعة <span class="eq">B</span> أكثر <b>تشتتًا</b> من درجات المجموعة <span class="eq">A</span>!
+        <br>إذن مقاييس النزعة المركزية وحدها <b>لا تكفي</b> لوصف البيانات وصفًا كاملًا… نحتاج إلى شيء جديد! 🧠
+      </div>
+      <button class="btn big pink" data-goto="10" data-sound="reveal">✨ اكتشفي عنوان الدرس!</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 11: كشف عنوان الدرس ======================= -->
+<section class="slide" data-theme="indigo" data-sec="teaser">
+  <div class="slide-inner">
+    <div class="badge">🎉 لقد اكتشفتناه!</div>
+    <p class="lead">عنوان درسنا اليوم هو…</p>
+    <h1 class="h1 pop" style="color:var(--c1)">مقاييس التشتت</h1>
+    <p class="lead pop" style="animation-delay:.5s">(الجزء الأول: <b>المدى</b> و<b>المدى الربيعي</b>)</p>
+    <div class="note-box fup" style="animation-delay:.9s">
+      فكما رأيتِ في اللغز: مقاييس النزعة المركزية وحدها غير قادرة على وصف مجموعة من البيانات وصفًا كاملًا،
+      لذلك نحتاج بجانبها إلى نوع آخر من المقاييس يصف <b>درجة تباعد (تشتت)</b> البيانات عن بعضها البعض.
+    </div>
+    <div class="cover-chips fup" style="animation-delay:1.1s">
+      <span class="chip">1️⃣ المدى <span class="eq">(R)</span></span>
+      <span class="chip">2️⃣ المدى الربيعي <span class="eq">(IQR)</span></span>
+      <span class="chip">3️⃣ الانحراف المعياري <span class="eq">(σ)</span> — في جزء قادم من الدرس</span>
+    </div>
+    <button class="btn big" data-goto="11" data-sound="win">🚀 لنبدأ الجزء الأول: المدى</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 12: مقدمة الجزء الأول ======================= -->
+<section class="slide" data-theme="indigo" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">📘 الجزء الأول: المدى — مقدمة</div>
+    <h2 class="h2">سؤال سريع قبل أن نبدأ ⏱️</h2>
+    <div class="card tint">
+      <p class="quiz-q">إذا كانت أعلى درجة في اختبارٍ ما <b>95</b>، وأقل درجة فيه <b>55</b>،<br>فما الفرق بين الدرجتين؟</p>
+      <div class="ans-row" data-qid="warm1" data-pts="2" data-accept="40">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_warm1"></div>
+    </div>
+    <div class="note-box" id="warm1note" style="display:none">
+      ممتازة! هذا الفرق البسيط بين أكبر قيمة وأصغر قيمة له <b>اسم مهم جدًا في الإحصاء</b>…
+      اكتشفيه في الشرح التالي! 👀
+    </div>
+    <button class="btn big" data-goto="12" data-sound="click">📖 إلى الشرح</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 13: مقاييس التشتت ======================= -->
+<section class="slide" data-theme="indigo" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">📘 الجزء الأول: المدى — الشرح 1</div>
+    <h2 class="h2">ما مقياس التشتت؟ 🤓</h2>
+    <div class="reveal-steps" id="rs_def1">
+      <div class="rstep">
+        ✨ <b class="kw">تصف مقاييس التشتت</b> مدى تشابه أو اختلاف مجموعة من القيم أو البيانات، وتقيس مدى
+        تقارب أو ابتعاد هذه القيم عن المركز، أي تحدد <b>مدى انتشار البيانات حول المركز</b>.
+      </div>
+      <div class="rstep">
+        🧰 ومن مقاييس التشتت: <b>المدى <span class="eq">(R)</span></b>، <b>والمدى الربيعي <span class="eq">(IQR)</span></b>،
+        <b>والانحراف المعياري <span class="eq">(σ)</span></b>.
+      </div>
+      <div class="rstep">
+        ⚖️ هكذا نكتمل الصورة: <b>مقاييس النزعة المركزية</b> (الوسط الحسابي – الوسيط – المنوال) تحدد القيمة التي
+        تتمركز حولها باقي القيم، و<b>مقاييس التشتت</b> تحدد درجة تقارب هذه القيم أو تباعدها.
+      </div>
+    </div>
+    <button class="btn amber" data-reveal="rs_def1">👆 اكتشفي الفكرة التالية</button>
+    <button class="btn" data-goto="13" data-sound="click">التعريف الرسمي للمدى ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 14: تعريف المدى ======================= -->
+<section class="slide" data-theme="indigo" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">📘 الجزء الأول: المدى — الشرح 2</div>
+    <h2 class="h2">تعريف المدى 📏</h2>
+    <div class="def-box pop">
+      📌 <b>مدى مجموعة من المفرزات <span class="eq">(R)</span></b> هو <span class="kw">الفرق بين أكبر مفرزة وأصغر مفرزة</span>.
+    </div>
+    <div class="card tint" style="max-width:640px; text-align:center">
+      <div style="font-size:clamp(20px,3.6vw,34px); font-weight:900" class="eq"><b>R</b> = أكبر قيمة − أصغر قيمة</div>
+      <p class="lead">احفظيها جيدًا — سنستخدمها في كل الألعاب القادمة! 💪</p>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q">جرّبي بنفسك فورًا: ما مدى القيم: <span class="eq"><b>12 ، 7 ، 19 ، 5 ، 14</b></span> ؟</p>
+      <div class="ans-row" data-qid="tryR0" data-pts="2" data-accept="14">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_tryR0"></div>
+      <div class="note-box" style="display:none" id="sol_tryR0">💡 أكبر قيمة هي <b>19</b> وأصغر قيمة هي <b>5</b>، والمدى <span class="eq">R = 19 − 5 = <b style="color:#00b894">14</b></span></div>
+    </div>
+    <button class="btn" data-goto="14" data-sound="click">مثال الكتاب المحلول ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 15: المثال 1 من الكتاب ======================= -->
+<section class="slide" data-theme="indigo" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">📘 الجزء الأول: المدى — مثال الكتاب محلول</div>
+    <h2 class="h2">المثال ❶ : المدى <span style="font-size:.6em">(إحدى مقاييس التشتت)</span></h2>
+    <div class="card tint">
+      <p class="quiz-q">أوجدي مدى كل مجموعة من البيانات الآتية، بتحديد أكبر قيمة وأقل قيمة لديها:</p>
+      <div class="grid2">
+        <div class="card" style="border-top:6px solid var(--blue)">
+          <b style="color:var(--blue)">المجموعة <span class="eq">A</span>:</b>
+          <p class="eq" style="text-align:center; font-size:clamp(16px,2.4vw,22px); font-weight:900; margin:6px 0">48 ، 51 ، 50 ، 47 ، 52</p>
+        </div>
+        <div class="card" style="border-top:6px solid var(--pink)">
+          <b style="color:var(--pink)">المجموعة <span class="eq">B</span>:</b>
+          <p class="eq" style="text-align:center; font-size:clamp(16px,2.4vw,22px); font-weight:900; margin:6px 0">32 ، 44 ، 39 ، 55 ، 35</p>
+        </div>
+      </div>
+    </div>
+    <div class="reveal-steps" id="rs_ex1">
+      <div class="rstep">
+        🔵 <b>المجموعة <span class="eq">A</span>:</b> إن أكبر قيم المجموعة <span class="eq">A</span> هي <b>52</b>، وأقل قيمتها <b>47</b>،
+        لذا فإن المدى: <span class="eq"><b>R = 52 − 47 = 5</b></span>
+      </div>
+      <div class="rstep">
+        🔴 <b>المجموعة <span class="eq">B</span>:</b> إن أكبر قيم المجموعة <span class="eq">B</span> هي <b>55</b>، وأقل قيمتها <b>32</b>،
+        لذا فإن المدى: <span class="eq"><b>R = 55 − 32 = 23</b></span>
+      </div>
+      <div class="rstep">
+        🎯 <b>ولذلك نجد أن المجموعة <span class="eq">B</span> أكثر تشتتًا من المجموعة <span class="eq">A</span></b>
+        — لأن مداها أكبر.
+      </div>
+    </div>
+    <button class="btn amber" data-reveal="rs_ex1">👆 اكتشفي خطوة الحل</button>
+    <button class="btn" data-goto="15" data-sound="click">لماذا المدى مهم؟ ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 16: وضحة عامة ======================= -->
+<section class="slide" data-theme="indigo" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">📘 الجزء الأول: المدى — الشرح 3</div>
+    <h2 class="h2">وضحة عامة: صِغَر المدى وكِبَرُه 🌡️</h2>
+    <div class="reveal-steps" id="rs_gen1">
+      <div class="rstep">
+        🐣 <b>التشتت لمجموعة من القيم يكون صغيرًا</b> إذا كان الاختلاف بين القيم قليلًا،
+        ويكون <b>التشتت كبيرًا</b> إذا كان الاختلاف بين القيم كبيرًا (أي إذا كانت الفروق بين القيم كبيرة)،
+        كما يكون التشتت صغيرًا إذا <b>تساوت</b> جميع القيم.
+      </div>
+      <div class="rstep">
+        💎 <b>أي أن:</b> التشتت لمجموعة من القيم يعبّر عن <b>مدى تجانس المجموعة</b>.
+      </div>
+      <div class="rstep">
+        📐 <b>فكلما كانت قيمة المدى صغيرة</b> كان توزيع البيانات <b>قريبًا من بعضها البعض</b>،
+        <b>أما إذا كانت قيمة المدى كبيرة</b> كان توزيع البيانات <b>متباعدًا (أو متفرقًا)</b>.
+      </div>
+    </div>
+    <button class="btn amber" data-reveal="rs_gen1">👆 اكتشفي الفكرة التالية</button>
+    <div class="grid2">
+      <div class="card" style="border-top:6px solid var(--green)">
+        <h3 style="margin:0; text-align:center">🟢 مدى صغير → تقارب</h3>
+        <div class="plot" data-plot="dots:52,53,54,55,54,53"></div>
+        <p class="lead" style="font-size:.85em">قيم متقاربة — ر−أ = 3</p>
+      </div>
+      <div class="card" style="border-top:6px solid var(--red)">
+        <h3 style="margin:0; text-align:center">🔴 مدى كبير → تشتت</h3>
+        <div class="plot" data-plot="dots:30,35,50,55,42,48"></div>
+        <p class="lead" style="font-size:.85em">قيم متباعدة — ر−أ = 25</p>
+      </div>
+    </div>
+    <button class="btn" data-goto="16" data-sound="click">مميزات وعيوب المدى ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 17: مميزات وعيوب المدى ======================= -->
+<section class="slide" data-theme="indigo" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">📘 الجزء الأول: المدى — الشرح 4</div>
+    <h2 class="h2">مميزات وعيوب المدى ⚖️</h2>
+    <div class="reveal-steps" id="rs_pros">
+      <div class="rstep">
+        ✅ <b>من مميزات المدى:</b> أنه طريقة <b>بسيطة وسهلة التطبيق</b> تعطينا فكرة عن مدى تقارب أو تشتت البيانات.
+      </div>
+      <div class="rstep">
+        ⚠️ <b>ولكن من عيوبه:</b> أنه يعتمد على <b>قيمتين فقط</b> (أكبر قيمة، أصغر قيمة) مع <b>إهمال باقي القيم</b>.
+      </div>
+      <div class="rstep">
+        🧨 لذلك فهو <b>يتأثر بالقيم المتطرفة</b>، مما يعطي <b>صورة غير صادقة</b> عن البيانات في كثير من الأحيان.
+      </div>
+    </div>
+    <button class="btn amber" data-reveal="rs_pros">👆 اكتشفي الفكرة التالية</button>
+    <div class="note-box">
+      🌦️ <b>مفاهيم وأصطلاحات:</b> يظهر مصطلح <b>المدى</b> في مجال <b>الأرصاد الجوية</b>،
+      حيث يمكن أن يكون للمدى اليومي لدرجات الحرارة دلالة مهمة — وسنطبق ذلك بنفسك لاحقًا في «الرياضيات في حياتنا»! 🌡️
+    </div>
+    <button class="btn big pink" data-goto="17" data-sound="wheel">🎡 إلى لعبة عجلة الحظ!</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 18: لعبة عجلة الحظ (المثال 3) ======================= -->
+<section class="slide" data-theme="pink" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">🎮 لعبة: عجلة الحظ — المثال ❸ من الكتاب</div>
+    <h2 class="h2">أوجدي المدى لكل مجموعة من البيانات المعطاة في كل مما يأتي 🎡</h2>
+    <div class="wheel-zone">
+      <div id="wheelBox">
+        <div id="wheelPointer">▼</div>
+        <svg id="wheelSvg" viewBox="0 0 200 200"></svg>
+      </div>
+      <button class="btn big amber" id="spinBtn">🌀 لفي العجلة!</button>
+      <div class="fb info show" style="max-width:640px" id="wheelMsg">💡 لفي العجلة لتختار تحديك… وبعد الإجابة ستظهر لك خطوات الحل!</div>
+    </div>
+
+    <div class="wq-card card tint" id="wq0">
+      <p class="quiz-q">🎯 التحدي 1: أوجدي مدى القيم:<br><span class="eq"><b>18 ، 28 ، 21 ، 24 ، 13 ، 29 ، 15 ، 20</b></span></p>
+      <div class="ans-row" data-qid="ex3q1" data-pts="3" data-accept="16">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_ex3q1"></div>
+      <div class="note-box" style="display:none" id="sol_ex3q1">
+        💡 <b>الحل:</b> أكبر قيمة هي <b>29</b> وأقل قيمة هي <b>13</b>، إذن: <span class="eq"><b>R = 29 − 13 = 16</b></span>
+      </div>
+    </div>
+
+    <div class="wq-card card tint" id="wq1">
+      <p class="quiz-q">🎯 التحدي 2: أوجدي مدى البيانات المعطاة في مخطط النقاط الآتي:</p>
+      <div class="plot" data-plot="dot:10|16|1|11:2,12:3,13:4,15:5,16:1"></div>
+      <div class="ans-row" data-qid="ex3q2" data-pts="3" data-accept="5">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_ex3q2"></div>
+      <div class="note-box" style="display:none" id="sol_ex3q2">
+        💡 <b>الحل:</b> أكبر قيمة لها نقطة هي <b>16</b> وأقل قيمة لها نقطة هي <b>11</b>، إذن: <span class="eq"><b>R = 16 − 11 = 5</b></span>
+      </div>
+    </div>
+
+    <div class="wq-card card tint" id="wq2">
+      <p class="quiz-q">🎯 التحدي 3: أوجدي مدى البيانات المعطاة في المخطط الصندوقي الآتي:</p>
+      <div class="plot" data-plot="box:30|44|1|32,34,36,40,44"></div>
+      <div class="ans-row" data-qid="ex3q3" data-pts="3" data-accept="12">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_ex3q3"></div>
+      <div class="note-box" style="display:none" id="sol_ex3q3">
+        💡 <b>الحل:</b> طرفا الشاربين هما أصغر قيمة <b>32</b> وأكبر قيمة <b>44</b>، إذن: <span class="eq"><b>R = 44 − 32 = 12</b></span>
+      </div>
+    </div>
+
+    <div class="wq-card card tint" id="wq3">
+      <p class="quiz-q">🎯 التحدي 4: أوجدي مدى البيانات المعطاة في مخطط الساق والأوراق الآتي:</p>
+      <div class="plot" data-plot="stem:25:115,26:0037,27:5568,28:49,KEY:المفتاح: 27|5 تعني 275"></div>
+      <div class="ans-row" data-qid="ex3q4" data-pts="3" data-accept="38">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_ex3q4"></div>
+      <div class="note-box" style="display:none" id="sol_ex3q4">
+        💡 <b>الحل:</b> أكبر قيمة هي <b>289</b> (الساق 28 والأوراق 4، 9) وأقل قيمة هي <b>251</b> (الساق 25 والأوراق 1، 1، 5)،
+        إذن: <span class="eq"><b>R = 289 − 251 = 38</b></span>
+      </div>
+    </div>
+
+    <button class="btn" data-goto="18" data-sound="click">🃏 اللعبة التالية: البطاقات المخفية</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 19: البطاقات المخفية (المثال 4) ======================= -->
+<section class="slide" data-theme="pink" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">🎮 لعبة: البطاقات المخفية — المثال ❹ من الكتاب</div>
+    <h2 class="h2">اقلبي البطاقة… وأجيبي خلال الوقت! ⏳</h2>
+    <div class="btn-row">
+      <button class="btn amber" id="ex4TimerBtn">⏱️ تشغيل مؤقت التحدي (90 ثانية)</button>
+      <span class="badge" id="ex4TimerFace" style="display:none"><span class="eq">90</span> ثانية</span>
+    </div>
+    <div class="flip-grid">
+      <div class="flip" id="flip0">
+        <div class="inner">
+          <div class="face front"><div class="emoji">🃏</div><div>البطاقة الأولى<br><small style="font-weight:600">اضغطي لقلبها!</small></div></div>
+          <div class="face back">
+            <p class="quiz-q" style="font-size:.95em">❶ إذا كان المدى للقيم:<br>
+            <span class="eq"><b>8 − 2b ، 8 + b ، 8 ، 8 + 3b ، 8 − b</b></span><br>
+            يساوي <b>5</b> حيث <span class="eq">b</span> عدد صحيح موجب، أوجدي قيمة: <span class="eq">b</span></p>
+            <div class="ans-row" data-qid="ex4q1" data-pts="5" data-accept="1">
+              <input class="ans-input" type="text" inputmode="numeric" style="width:120px" placeholder="b = ؟" autocomplete="off">
+              <button class="btn check-btn">✔</button>
+            </div>
+            <div class="fb" id="fb_ex4q1"></div>
+            <div class="note-box" style="display:none; font-size:.85em" id="sol_ex4q1">
+              💡 <b>الحل:</b> أكبر القيم هو <span class="eq">8 + 3b</span>، وأصغرها هو <span class="eq">8 − 2b</span>، والمدى = 5<br>
+              <span class="eq">∴ 8 + 3b − (8 − 2b) = 5</span><br>
+              <span class="eq">∴ 8 + 3b − 8 + 2b = 5</span><br>
+              <span class="eq">∴ 5b = 5 &nbsp;∴ <b>b = 1</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flip" id="flip1">
+        <div class="inner">
+          <div class="face front"><div class="emoji">🂠</div><div>البطاقة الثانية<br><small style="font-weight:600">اضغطي لقلبها!</small></div></div>
+          <div class="face back">
+            <p class="quiz-q" style="font-size:.95em">❷ أوجدي قيم <span class="eq">k</span> التي تجعل المدى للمجموعة القيم:<br>
+            <span class="eq"><b>8 ، 5 ، 9 ، k ، 14 ، 12</b></span><br>هو <b>10</b></p>
+            <div class="ans-row" data-qid="ex4q2" data-pts="5" data-accept="15,4,15 أو 4,4 و 15,15 و 4">
+              <input class="ans-input" type="text" inputmode="numeric" style="width:150px" placeholder="k = ؟" autocomplete="off">
+              <button class="btn check-btn">✔</button>
+            </div>
+            <div class="fb" id="fb_ex4q2"></div>
+            <div class="note-box" style="display:none; font-size:.85em" id="sol_ex4q2">
+              💡 <b>الحل:</b> نلاحظ أن أكبر قيمة معلومة هي <b>14</b>، وأصغر قيمة معلومة هي <b>5</b>.<br>
+              فإذا كانت <span class="eq">5 ≤ k ≤ 14</span> فإن المدى في هذه الحالة: <span class="eq">R = 14 − 5 = 9</span> (مرفوض).<br>
+              ∴ <span class="eq">k</span> أكبر من باقي القيم أي أن: <span class="eq">k</span> أكبر قيمة و 5 أصغر قيمة:
+              <span class="eq">k − 5 = 10 ∴ k = 15</span><br>
+              أو <span class="eq">k</span> أصغر من باقي القيم أي أن: <span class="eq">k</span> أصغر قيمة و 14 أكبر قيمة:
+              <span class="eq">14 − k = 10 ∴ k = 4</span><br>
+              <b>الإجابة: k = 15 أو k = 4 ✅</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="btn" data-goto="19" data-sound="click">📦 اللعبة التالية: صندوق المفاجآت</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 20: صندوق المفاجآت (حاول بنفسك 1) ======================= -->
+<section class="slide" data-theme="pink" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">🎮 لعبة: صندوق المفاجآت — حاول بنفسك ❶</div>
+    <h2 class="h2">اختاري صندوقًا… وأوجدي المدى! 🎁</h2>
+    <p class="lead">أوجدي المدى لكل مجموعة من البيانات المعطاة في كل مما يأتي:</p>
+    <div class="boxes">
+      <button class="sbox" data-box="0"><span class="emoji">🎁</span>الصندوق 1</button>
+      <button class="sbox" data-box="1"><span class="emoji">📦</span>الصندوق 2</button>
+      <button class="sbox" data-box="2"><span class="emoji">🎒</span>الصندوق 3</button>
+    </div>
+
+    <div class="wq-card card tint" id="sq0">
+      <p class="quiz-q">🎁 الصندوق 1: أوجدي مدى القيم:<br><span class="eq"><b>52 ، 45 ، 38 ، 49 ، 50 ، 55 ، 36 ، 40</b></span></p>
+      <div class="ans-row" data-qid="try1q1" data-pts="3" data-accept="19">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_try1q1"></div>
+      <div class="note-box" style="display:none" id="sol_try1q1">💡 أكبر قيمة هي <b>55</b> وأقل قيمة هي <b>36</b>، إذن: <span class="eq"><b>R = 55 − 36 = 19</b></span></div>
+    </div>
+
+    <div class="wq-card card tint" id="sq1">
+      <p class="quiz-q">📦 الصندوق 2: أوجدي مدى البيانات المعطاة في مخطط النقاط الآتي:</p>
+      <div class="plot" data-plot="dot:30|80|10|40:2,50:5,60:2,70:1"></div>
+      <div class="ans-row" data-qid="try1q2" data-pts="3" data-accept="30">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_try1q2"></div>
+      <div class="note-box" style="display:none" id="sol_try1q2">💡 أكبر قيمة لها نقطة هي <b>70</b> وأقل قيمة لها نقطة هي <b>40</b>، إذن: <span class="eq"><b>R = 70 − 40 = 30</b></span></div>
+    </div>
+
+    <div class="wq-card card tint" id="sq2">
+      <p class="quiz-q">🎒 الصندوق 3: أوجدي مدى البيانات المعطاة في مخطط الساق والأوراق الآتي:</p>
+      <div class="plot" data-plot="stem:5:1223,6:588,7:1,KEY:المفتاح: 5|2 تعني 52"></div>
+      <div class="ans-row" data-qid="try1q3" data-pts="3" data-accept="20">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_try1q3"></div>
+      <div class="note-box" style="display:none" id="sol_try1q3">💡 أكبر قيمة هي <b>71</b> وأقل قيمة هي <b>51</b>، إذن: <span class="eq"><b>R = 71 − 51 = 20</b></span></div>
+    </div>
+
+    <button class="btn" data-goto="20" data-sound="click">🎓 ماذا تعلمت في هذا الجزء؟</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 21: ناتج التعلم + التقويم البنائي 1 ======================= -->
+<section class="slide" data-theme="green" data-sec="part1">
+  <div class="slide-inner">
+    <div class="badge">🎓 ناتج التعلم — الجزء الأول</div>
+    <h2 class="h2">ماذا تعلمت في هذا الجزء؟ 🌟</h2>
+    <div class="outcome-card">
+      <div class="oc-title">🎯 ناتج التعلم</div>
+      أستنتج <b>مدى</b> مجموعة من البيانات بإيجاد الفرق بين <b>أكبر قيمة وأصغر قيمة</b> فيها
+      <span class="eq">(R = أكبر قيمة − أصغر قيمة)</span>، وأفسّر ما يدل عليه صِغَر المدى وكِبَرُه عن تقارب البيانات أو تشتتها.
+    </div>
+    <div class="card tint">
+      <p class="lead" style="text-align:right">📝 <b>تقويم بنائي سريع (3 أسئلة):</b></p>
+      <p class="quiz-q" style="text-align:right">1) مدى مجموعة القيم: <span class="eq"><b>7 ، 12 ، 3 ، 15 ، 9</b></span> يساوي:</p>
+      <div class="opts" data-qid="form1q1" data-pts="2">
+        <button class="opt" data-ok="1">12</button>
+        <button class="opt">15</button>
+        <button class="opt">3</button>
+        <button class="opt">9</button>
+      </div>
+      <div class="fb" id="fb_form1q1"></div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">2) صح أم خطأ: «كلما كانت قيمة المدى صغيرة كان توزيع البيانات قريبًا من بعضها البعض»</p>
+      <div class="opts" data-qid="form1q2" data-pts="2">
+        <button class="opt" data-ok="1">✅ صح</button>
+        <button class="opt">❌ خطأ</button>
+      </div>
+      <div class="fb" id="fb_form1q2"></div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">3) إذا كان مدى مجموعة من القيم يساوي صفرًا، فهذا يعني أن:</p>
+      <div class="opts" data-qid="form1q3" data-pts="2">
+        <button class="opt" data-ok="1">جميع القيم متساوية</button>
+        <button class="opt">أكبر قيمة تساوي صفرًا</button>
+        <button class="opt">البيانات متباعدة جدًا</button>
+        <button class="opt">لا يمكن حساب المدى</button>
+      </div>
+      <div class="fb" id="fb_form1q3"></div>
+    </div>
+    <button class="btn big" data-goto="21" data-sound="win">🚀 إلى الجزء الثاني!</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 22: انتقال تشجيعي ======================= -->
+<section class="slide" data-theme="amber" data-sec="part2">
+  <div class="slide-inner">
+    <div class="big-emoji floaty">🏆🎉</div>
+    <h2 class="h2">أحسنتِ! أكملتِ الجزء الأول بنجاح!</h2>
+    <p class="lead">تعلمتِ <b>المدى</b>… لكن تذكرِ عيوبه: يعتمد على قيمتين فقط!<br>
+    لذلك سنتعلم الآن مقياسًا <b>أكثر دقة</b> يعالج هذه العيوب… 👀</p>
+    <div class="card tint" style="max-width:560px">
+      <p class="lead">🧠 <b>تحدٍّ ذهني سريع:</b> أي المجموعتين الآتيتين يبدو لك تشتتُها أكبر؟ ولماذا؟ (ناقشي زميلتك!)</p>
+      <div class="grid2">
+        <p class="eq" style="text-align:center; font-weight:900; margin:4px">A: 50 ، 52 ، 49 ، 51</p>
+        <p class="eq" style="text-align:center; font-weight:900; margin:4px">B: 30 ، 72 ، 41 ، 59</p>
+      </div>
+    </div>
+    <button class="btn big" data-goto="22" data-sound="win">الجزء الثاني: المدى الربيعي ⬅</button>
+  </div>
+</section>
+<!-- ======================= الشريحة 23: مقدمة الجزء الثاني ======================= -->
+<section class="slide" data-theme="pink" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">📕 الجزء الثاني: المدى الربيعي — مقدمة</div>
+    <h2 class="h2">لغز الأربعة الأجزاء 🧩</h2>
+    <div class="card tint">
+      <p class="quiz-q">تخيلي أن درجات صفك مرتبة تصاعديًا وقُسمت إلى <b>أربعة أجزاء متساوية العدد</b>.<br>كيف نسمي القيم التي تقسم بين هذه الأجزاء؟</p>
+      <div class="btn-row">
+        <button class="btn ghost" id="quartHintBtn">💡 أظهري التلميح</button>
+      </div>
+      <div class="fb info" id="fb_quartHint">
+        🎈 هذه القيم تسمى <b>الربيعات</b>! لأنها تُقسّم البيانات المرتبة إلى <b>أرباع</b>… وسنتعرف عليها الآن!
+      </div>
+    </div>
+    <p class="lead">في هذا الجزء سنتعلم: <b>الربيعات الثلاثة</b> و<b>المدى الربيعي</b> — وهو مقياس أكثر دقة من المدى! 🚀</p>
+    <button class="btn big" data-goto="23" data-sound="click">📖 إلى الشرح</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 24: الربيعات الثلاثة ======================= -->
+<section class="slide" data-theme="pink" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">📕 الجزء الثاني: المدى الربيعي — الشرح 1</div>
+    <h2 class="h2">الربيعات الثلاثة: <span class="eq">Q₁ ، Q₂ ، Q₃</span> 🪜</h2>
+    <div class="reveal-steps" id="rs_quart">
+      <div class="rstep">
+        ✏️ <b>الخطوة الأولى:</b> نرتب القيم <b>تصاعديًا</b> دائمًا قبل أي شيء!
+      </div>
+      <div class="rstep">
+        📍 <b>الخطوة الثانية:</b> بعد الترتيب نحدد:
+        <b>الربع الأدنى <span class="eq">Q₁</span></b> ، ثم <b>الوسيط <span class="eq">Q₂</span></b> ، ثم <b>الربع الأعلى <span class="eq">Q₃</span></b>
+        — كما سنرى في مثال الكتاب في الشريحة التالية.
+      </div>
+      <div class="rstep">
+        💡 <b>ملاحظة:</b> إذا وقع الربيع بين قيمتين، فإنه يساوي <b>متوسط هاتين القيمتين</b>
+        — كما سترين في المثال ❺ (2)!
+      </div>
+    </div>
+    <button class="btn amber" data-reveal="rs_quart">👆 اكتشفي الخطوة التالية</button>
+    <div class="card tint">
+      <p class="lead" style="text-align:right">👀 نظرة سريعة على القيم المرتبة من المثال ❺ (1) — لاحظي مواقع الربيعات:</p>
+      <div class="tbl-wrap">
+        <table class="tt">
+          <tr><th>القيمة</th><td>3</td><td>7</td><td style="background:#fff3cd;font-weight:900">8</td><td>9</td><td>10</td><td style="background:#fff3cd;font-weight:900">12</td><td>13</td><td>14</td><td style="background:#fff3cd;font-weight:900">15</td><td>16</td><td>17</td></tr>
+          <tr><th>الربيع</th><td></td><td></td><td style="background:#fff3cd">↑<span class="eq">Q₁</span></td><td></td><td></td><td style="background:#fff3cd">↑<span class="eq">Q₂</span></td><td></td><td></td><td style="background:#fff3cd">↑<span class="eq">Q₃</span></td><td></td><td></td></tr>
+        </table>
+      </div>
+    </div>
+    <button class="btn" data-goto="24" data-sound="click">تعريف المدى الربيعي ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 25: تعريف المدى الربيعي ======================= -->
+<section class="slide" data-theme="pink" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">📕 الجزء الثاني: المدى الربيعي — الشرح 2</div>
+    <h2 class="h2">تعريف المدى الربيعي 📐</h2>
+    <div class="def-box pop">
+      📌 <b>المدى الربيعي <span class="eq">(IQR)</span></b> هو <span class="kw">الفرق بين الربع الأعلى <span class="eq">(Q₃)</span> والربع الأدنى <span class="eq">(Q₁)</span></b> .
+    </div>
+    <div class="card tint" style="max-width:640px; text-align:center">
+      <div style="font-size:clamp(20px,3.6vw,34px); font-weight:900" class="eq"><b>IQR = Q₃ − Q₁</b></div>
+      <p class="lead">وهو مدى <b>النصف الأوسط</b> من البيانات 🎯</p>
+    </div>
+    <div class="note-box">
+      🧠 <b>لماذا هو أكثر دقة من المدى؟</b> لأنه يتجاهل القيم المتطرفة في الطرفين ويركز على النصف الأوسط من البيانات —
+      سنعرف تفاصيل هذه الميزة بعد المثال! 😉
+    </div>
+    <button class="btn" data-goto="25" data-sound="click">مثال الكتاب المحلول ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 26: المثال 5 ======================= -->
+<section class="slide" data-theme="pink" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">📕 الجزء الثاني: المدى الربيعي — مثال الكتاب ❺</div>
+    <h2 class="h2">المثال ❺ : أوجدي الربيعات الثلاثة، ثم احسبي المدى الربيعي</h2>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">❶ للقيم: <span class="eq"><b>7 ، 3 ، 14 ، 9 ، 16 ، 13 ، 10 ، 8 ، 15 ، 12 ، 17</b></span></p>
+      <div class="reveal-steps" id="rs_ex5a">
+        <div class="rstep">✏️ <b>رتبي القيم تصاعديًا:</b> <span class="eq"><b>3 ، 7 ، <span style="color:#b8860b">8</span> ، 9 ، 10 ، <span style="color:#b8860b">12</span> ، 13 ، 14 ، <span style="color:#b8860b">15</span> ، 16 ، 17</b></span></div>
+        <div class="rstep">📍 من الجدول: <span class="eq"><b>Q₁ = 8 ، Q₂ = 12 ، Q₃ = 15</b></span></div>
+        <div class="rstep">🎯 إذن المدى الربيعي: <span class="eq"><b>IQR = Q₃ − Q₁ = 15 − 8 = 7</b></span></div>
+      </div>
+      <button class="btn amber" data-reveal="rs_ex5a">👆 اكتشفي خطوة الحل</button>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">❷ للقيم: <span class="eq"><b>2 ، 3 ، 4 ، 6 ، 7 ، 7 ، 8 ، 12</b></span></p>
+      <div class="reveal-steps" id="rs_ex5b">
+        <div class="rstep">✏️ <b>رتبي القيم تصاعديًا:</b> <span class="eq"><b>2 ، 3 ، <span style="color:#b8860b">4</span> ، 6 ، 7 ، <span style="color:#b8860b">7</span> ، 8 ، 12</b></span>
+        — لاحظي أن الربيع يقع هنا بين قيمتين!</div>
+        <div class="rstep">📍 <span class="eq"><b>Q₁ = (3+4) ÷ 2 = 3.5 ، &nbsp;Q₂ = (6+7) ÷ 2 = 6.5 ، &nbsp;Q₃ = (7+8) ÷ 2 = 7.5</b></span></div>
+        <div class="rstep">🎯 إذن المدى الربيعي: <span class="eq"><b>IQR = Q₃ − Q₁ = 7.5 − 3.5 = 4</b></span></div>
+      </div>
+      <button class="btn amber" data-reveal="rs_ex5b">👆 اكتشفي خطوة الحل</button>
+    </div>
+    <button class="btn" data-goto="26" data-sound="click">قراءة الربيعات من الجدول والمخطط ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 27: قراءة الربيعات من الجدول والمخطط (المثال 6) ======================= -->
+<section class="slide" data-theme="pink" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">📕 الجزء الثاني: المدى الربيعي — مثال الكتاب ❻</div>
+    <h2 class="h2">المثال ❻ : أوجدي الربيعات الثلاثة، ثم احسبي المدى الربيعي</h2>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">❶ من جدول ملخص للقيم الخمس:</p>
+      <div class="tbl-wrap">
+        <table class="tt">
+          <tr><th>القيمة الصغرى</th><th>الربع الأول</th><th>الوسيط</th><th>الربع الثالث</th><th>القيمة العظمى</th></tr>
+          <tr><td>3</td><td style="background:#fff3cd;font-weight:900">8</td><td>10</td><td style="background:#fff3cd;font-weight:900">13</td><td>25</td></tr>
+        </table>
+      </div>
+      <div class="reveal-steps" id="rs_ex6a">
+        <div class="rstep">📍 الجدول يعطينا الربيعات مباشرة: <span class="eq"><b>Q₁ = 8 ، Q₂ = 10 ، Q₃ = 13</b></span></div>
+        <div class="rstep">🎯 إذن: <span class="eq"><b>IQR = Q₃ − Q₁ = 13 − 8 = 5</b></span></div>
+      </div>
+      <button class="btn amber" data-reveal="rs_ex6a">👆 اكتشفي خطوة الحل</button>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">❷ من المخطط الصندوقي الآتي:</p>
+      <div class="plot" data-plot="box:10|60|10|20,32,40,48,52"></div>
+      <div class="reveal-steps" id="rs_ex6b">
+        <div class="rstep">📍 من المخطط: طرفا الصندوق هما الربيعان <span class="eq"><b>Q₁ = 32 ، Q₃ = 48</b></span>، والخط الوسطي هو الوسيط <span class="eq"><b>Q₂ = 40</b></span></div>
+        <div class="rstep">🎯 إذن: <span class="eq"><b>IQR = Q₃ − Q₁ = 48 − 32 = 16</b></span></div>
+      </div>
+      <button class="btn amber" data-reveal="rs_ex6b">👆 اكتشفي خطوة الحل</button>
+    </div>
+    <button class="btn big green" data-goto="27" data-sound="wheel">🎡 إلى لعبة «اختاري تحديك»!</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 28: لعبة اختاري تحديك ======================= -->
+<section class="slide" data-theme="green" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">🎮 لعبة: اختاري تحديك — مستوى أنتِ من تحدده! 🌡️</div>
+    <h2 class="h2">أوجدي المدى الربيعي في التحدي الذي تختارينه 🎯</h2>
+    <div class="grid3">
+      <button class="btn green big" data-level="0">🟢 سهل</button>
+      <button class="btn amber big" data-level="1">🟡 متوسط</button>
+      <button class="btn pink big" data-level="2">🔴 صعب</button>
+    </div>
+
+    <div class="card tint lv-card" id="lv0" style="display:none">
+      <p class="quiz-q" style="text-align:right">🟢 المستوى السهل — من المثال ❻ (1): باستخدام جدول ملخص للقيم الخمس:</p>
+      <div class="tbl-wrap">
+        <table class="tt">
+          <tr><th>القيمة الصغرى</th><th>الربع الأول</th><th>الوسيط</th><th>الربع الثالث</th><th>القيمة العظمى</th></tr>
+          <tr><td>3</td><td style="background:#fff3cd;font-weight:900">8</td><td>10</td><td style="background:#fff3cd;font-weight:900">13</td><td>25</td></tr>
+        </table>
+      </div>
+      <p class="quiz-q">ما قيمة المدى الربيعي <span class="eq">IQR</span>؟</p>
+      <div class="ans-row" data-qid="lvEasy" data-pts="2" data-accept="5">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="IQR = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_lvEasy"></div>
+      <div class="note-box" style="display:none" id="sol_lvEasy">💡 <span class="eq"><b>IQR = Q₃ − Q₁ = 13 − 8 = 5</b></span></div>
+    </div>
+
+    <div class="card tint lv-card" id="lv1" style="display:none">
+      <p class="quiz-q" style="text-align:right">🟡 المستوى المتوسط — حاول بنفسك ❸: أوجدي الربيعات الثلاثة للقيم الآتية، ثم أوجدي المدى الربيعي:</p>
+      <p class="quiz-q"><span class="eq"><b>26 ، 29 ، 15 ، 20 ، 27 ، 23 ، 25</b></span></p>
+      <div class="ans-row" data-qid="lvMed" data-pts="3" data-accept="7">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="IQR = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_lvMed"></div>
+      <div class="note-box" style="display:none" id="sol_lvMed">
+        💡 بالترتيب: <span class="eq">15 ، 20 ، 23 ، 25 ، 26 ، 27 ، 29</span><br>
+        إذن: <span class="eq"><b>Q₁ = 20 ، Q₂ = 25 ، Q₃ = 27</b></span> و<span class="eq"><b>IQR = 27 − 20 = 7</b></span>
+      </div>
+    </div>
+
+    <div class="card tint lv-card" id="lv2" style="display:none">
+      <p class="quiz-q" style="text-align:right">🔴 المستوى الصعب — من المثال ❻ (4): من مخطط الساق والأوراق الآتي:</p>
+      <div class="plot" data-plot="stem:15:112,16:3455,17:233447,18:01,KEY:المفتاح: 16|3 تعني 163"></div>
+      <p class="quiz-q">ما قيمة المدى الربيعي <span class="eq">IQR</span>؟</p>
+      <div class="ans-row" data-qid="lvHard" data-pts="5" data-accept="11">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="IQR = ؟" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_lvHard"></div>
+      <div class="note-box" style="display:none" id="sol_lvHard">
+        💡 القيم المرتبة: <span class="eq">151 ، 151 ، 152 ، 163 ، 164 ، 165 ، 165 ، 172 ، 173 ، 173 ، 174 ، 174 ، 177 ، 180 ، 181</span><br>
+        إذن: <span class="eq"><b>Q₁ = 163 ، Q₂ = 172 ، Q₃ = 174</b></span> و<span class="eq"><b>IQR = 174 − 163 = 11</b></span>
+      </div>
+    </div>
+
+    <button class="btn" data-goto="28" data-sound="click">🧩 اللعبة التالية: المطابقة</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 29: لعبة المطابقة ======================= -->
+<section class="slide" data-theme="green" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">🎮 لعبة: طابقي المفهوم بتعريفه 🧩</div>
+    <h2 class="h2">لعبة المطابقة 🃏</h2>
+    <p class="lead">اضغطي على المفهوم، ثم اضغطي على التعريف المناسب له. اكتملت الأزواج = نجاح! 🎉</p>
+    <div class="match-zone" id="matchGame">
+      <div class="mcol" id="mTerms">
+        <button class="mchip" data-pair="0">المدى <span class="eq">(R)</span></button>
+        <button class="mchip" data-pair="1">المدى الربيعي <span class="eq">(IQR)</span></button>
+        <button class="mchip" data-pair="2">الربع الأدنى <span class="eq">Q₁</span></button>
+        <button class="mchip" data-pair="3">الوسيط <span class="eq">Q₂</span></button>
+        <button class="mchip" data-pair="4">الربع الأعلى <span class="eq">Q₃</span></button>
+      </div>
+      <div class="mcol" id="mDefs">
+        <button class="mchip" data-pair="4">القيمة التي تقع بعد ثلاثة أرباع القيم المرتبة</button>
+        <button class="mchip" data-pair="2">القيمة التي تقع بعد ربع القيم المرتبة</button>
+        <button class="mchip" data-pair="0">الفرق بين أكبر مفرزة وأصغر مفرزة</button>
+        <button class="mchip" data-pair="1">الفرق بين الربع الأعلى والربع الأدنى (مدى النصف الأوسط)</button>
+        <button class="mchip" data-pair="3">القيمة التي تتوسط مجموعة القيم بعد ترتيبها</button>
+      </div>
+    </div>
+    <div class="fb" id="fb_match"></div>
+    <button class="btn" data-goto="29" data-sound="click">🎓 ماذا تعلمت في هذا الجزء؟</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 30: ناتج التعلم 2 + التقويم البنائي ======================= -->
+<section class="slide" data-theme="green" data-sec="part2">
+  <div class="slide-inner">
+    <div class="badge">🎓 ناتج التعلم — الجزء الثاني</div>
+    <h2 class="h2">ماذا تعلمت في هذا الجزء؟ 🌟</h2>
+    <div class="outcome-card">
+      <div class="oc-title">🎯 ناتج التعلم</div>
+      أحدد <b>الربيعات الثلاثة</b> لمجموعة بيانات (من قيم، أو جدول ملخص، أو مخطط)، وأحسب
+      <b>المدى الربيعي</b> بالعلاقة <span class="eq">IQR = Q₃ − Q₁</span>، وأوضح أنه يمثل مدى <b>النصف الأوسط</b> من البيانات.
+    </div>
+    <div class="card tint">
+      <p class="lead" style="text-align:right">📝 <b>تقويم بنائي سريع (3 أسئلة):</b></p>
+      <p class="quiz-q" style="text-align:right">1) المدى الربيعي <span class="eq">(IQR)</span> = <span class="eq">Q₃</span> − ............</p>
+      <div class="opts" data-qid="form2q1" data-pts="2">
+        <button class="opt" data-ok="1"><span class="eq">Q₁</span></button>
+        <button class="opt"><span class="eq">Q₂</span></button>
+        <button class="opt"><span class="eq">Q₄</span></button>
+        <button class="opt">المدى <span class="eq">R</span></button>
+      </div>
+      <div class="fb" id="fb_form2q1"></div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">2) إذا كان <span class="eq">Q₁ = 10</span> و<span class="eq">Q₃ = 18</span> فإن المدى الربيعي يساوي:</p>
+      <div class="opts" data-qid="form2q2" data-pts="2">
+        <button class="opt" data-ok="1">8</button>
+        <button class="opt">28</button>
+        <button class="opt">18</button>
+        <button class="opt">10</button>
+      </div>
+      <div class="fb" id="fb_form2q2"></div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">3) صح أم خطأ: «المدى الربيعي يمثل مدى النصف الأوسط من البيانات»</p>
+      <div class="opts" data-qid="form2q3" data-pts="2">
+        <button class="opt" data-ok="1">✅ صح</button>
+        <button class="opt">❌ خطأ</button>
+      </div>
+      <div class="fb" id="fb_form2q3"></div>
+    </div>
+    <button class="btn big" data-goto="30" data-sound="win">🚀 إلى الجزء الثالث!</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 31: انتقال تشجيعي 2 ======================= -->
+<section class="slide" data-theme="amber" data-sec="part3">
+  <div class="slide-inner">
+    <div class="big-emoji floaty">🌟🎊</div>
+    <h2 class="h2">رائع! أصبحتِ خبيرة في المدى الربيعي!</h2>
+    <p class="lead">الآن لديك في يدك <b>أداتان</b> لقياس التشتت: المدى والمدى الربيعي.<br>
+    الجزء الأخير سريع وممتع: <b>كيف نقارن مجموعتين بالكامل؟</b> 🥊</p>
+    <button class="btn big" data-goto="31" data-sound="win">الجزء الثالث: المقارنة بين المجموعات ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 32: مقدمة الجزء الثالث ======================= -->
+<section class="slide" data-theme="green" data-sec="part3">
+  <div class="slide-inner">
+    <div class="badge">📗 الجزء الثالث: المقارنة بين المجموعات — مقدمة</div>
+    <h2 class="h2">أي المجموعتين أكثر تشتتًا؟ 🥊</h2>
+    <div class="card tint">
+      <p class="quiz-q">مجموعتان لهما نفس الوسط الحسابي ونفس الوسيط ونفس المنوال تمامًا…<br>كيف نحكم أيهما أكثر تشتتًا؟ 🤔</p>
+      <div class="btn-row">
+        <button class="btn ghost" id="cmpHintBtn">💡 أظهري التلميح</button>
+      </div>
+      <div class="fb info" id="fb_cmpHint">
+        🎯 نستخدم <b>المدى</b> أو <b>المدى الربيعي</b>! القيمة الأكبر تعني تشتتًا أكبر — وهذا ما فعلناه في لغز البداية!
+      </div>
+    </div>
+    <button class="btn" data-goto="32" data-sound="click">مثال الكتاب: مقارنة بالمخطط الصندوقي ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 33: المثال 7 ======================= -->
+<section class="slide" data-theme="green" data-sec="part3">
+  <div class="slide-inner">
+    <div class="badge">📗 الجزء الثالث — مثال الكتاب ❼</div>
+    <h2 class="h2">المثال ❼ : المقارنة بالمخطط الصندوقي 📦</h2>
+    <div class="note-box">
+      المخطط الصندوقي الآتي يوضح توزيع عدد الساعات الأسبوعية لمجموعتين من التلاميذ.
+      أوجدي المدى الربيعي لكل مجموعة، ثم حددي أي المجموعتين أكثر تشتتًا؛ ولماذا؟
+    </div>
+    <div class="grid2">
+      <div class="card" style="border-top:6px solid var(--blue)">
+        <h3 style="margin:0 0 6px; text-align:center; color:var(--blue)">المجموعة ❶</h3>
+        <div class="plot" data-plot="box:0|22|2|4,8,12,16,20"></div>
+      </div>
+      <div class="card" style="border-top:6px solid var(--pink)">
+        <h3 style="margin:0 0 6px; text-align:center; color:var(--pink)">المجموعة ❷</h3>
+        <div class="plot" data-plot="box:0|22|2|2,4,10,14,18"></div>
+      </div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q">جرّبي أولًا بنفسك: أي المجموعتين أكثر تشتتًا؟</p>
+      <div class="opts" data-qid="ex7q" data-pts="3">
+        <button class="opt">المجموعة ❶</button>
+        <button class="opt" data-ok="1">المجموعة ❷</button>
+      </div>
+      <div class="fb" id="fb_ex7q"></div>
+    </div>
+    <div class="reveal-steps" id="rs_ex7">
+      <div class="rstep">
+        🔵 <b>الحل — المجموعة ❶:</b> <span class="eq">∵ Q₁ = 8 ، Q₃ = 16</span><br>
+        <span class="eq">∴ IQR = Q₃ − Q₁ = 16 − 8 = 8</span>
+      </div>
+      <div class="rstep">
+        🔴 <b>المجموعة ❷:</b> <span class="eq">∵ Q₁ = 4 ، Q₃ = 14</span><br>
+        <span class="eq">∴ IQR = Q₃ − Q₁ = 14 − 4 = 10</span>
+      </div>
+      <div class="rstep">
+        🏁 <b>النتيجة: المجموعة ❷ أكثر تشتتًا</b> — لأن مداها الربيعي أكبر (10 &gt; 8).
+      </div>
+    </div>
+    <button class="btn amber" data-reveal="rs_ex7">👆 اكتشفي خطوات الحل</button>
+    <button class="btn" data-goto="33" data-sound="click">نعود لقصة البداية ⬅</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 34: نعود لقصة البداية ======================= -->
+<section class="slide" data-theme="amber" data-sec="part3">
+  <div class="slide-inner">
+    <div class="badge">📗 الجزء الثالث — نعود للغز البداية 🕵️‍♀️</div>
+    <h2 class="h2">الآن نستطيع حل لغز المجموعتين! 🎉</h2>
+    <div class="note-box">
+      في الثانِي السابق نلاحظ أن:<br>
+      <b>درجات الطلاب بالمجموعة <span class="eq">A</span> تتراوح بين 56 و65</b> 📊<br>
+      <b>درجات الطلاب بالمجموعة <span class="eq">B</span> تتراوح بين 28 و99</b> 📈<br>
+      <b>أي أن:</b> درجات المجموعة <span class="eq">A</span> أكثر <b>تقاربًا</b> من درجات المجموعة <span class="eq">B</span>،
+      ودرجات المجموعة <span class="eq">B</span> أكثر <b>تشتتًا</b> من درجات المجموعة <span class="eq">A</span>.
+    </div>
+    <div class="card tint">
+      <p class="quiz-q">احسبي مدى كل مجموعة بنفسك (المدى = أكبر قيمة − أصغر قيمة):</p>
+      <div class="grid2">
+        <div class="ans-row" data-qid="storyA" data-pts="2" data-accept="9">
+          <b>مدى المجموعة <span class="eq">A</span> =</b>
+          <input class="ans-input" type="text" inputmode="numeric" style="width:110px" placeholder="؟" autocomplete="off">
+          <button class="btn check-btn">✔</button>
+        </div>
+        <div class="ans-row" data-qid="storyB" data-pts="2" data-accept="71">
+          <b>مدى المجموعة <span class="eq">B</span> =</b>
+          <input class="ans-input" type="text" inputmode="numeric" style="width:110px" placeholder="؟" autocomplete="off">
+          <button class="btn check-btn">✔</button>
+        </div>
+      </div>
+      <div class="fb" id="fb_storyA"></div>
+      <div class="fb" id="fb_storyB"></div>
+      <div class="note-box" style="display:none" id="sol_story">
+        💡 <b>المدى:</b> المجموعة <span class="eq">A</span>: <span class="eq"><b>R = 65 − 56 = 9</b></span> ،
+        المجموعة <span class="eq">B</span>: <span class="eq"><b>R = 99 − 28 = 71</b></span><br>
+        مدى المجموعة <span class="eq">B</span> أكبر بكثير… لذلك أداؤها أكثر تشتتًا رغم تساوي مقاييس النزعة المركزية! 🎯
+      </div>
+    </div>
+    <button class="btn big pink" data-goto="34" data-sound="door">🗝️ إلى غرفة الهروب التعليمية!</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 35: غرفة الهروب التعليمية ======================= -->
+<section class="slide" data-theme="gold" data-sec="part3">
+  <div class="slide-inner">
+    <div class="badge">🎮 لعبة: غرفة الهروب التعليمية — البحث عن الكنز 🗝️</div>
+    <h2 class="h2">افتحي الأبواب الثلاثة… لتصلِ إلى صندوق الكنز! 💎</h2>
+    <p class="lead">في كل باب: قارني تشتت المجموعتين بالمخطط الصندوقي، واختاري الإجابة الصحيحة.</p>
+    <div class="doors">
+      <div class="door" id="door0"><div class="dnum">🚪1</div><div>الباب الأول</div></div>
+      <div class="door locked" id="door1"><div class="dnum">🚪2</div><div>الباب الثاني</div></div>
+      <div class="door locked" id="door2"><div class="dnum">🚪3</div><div>الباب الثالث</div></div>
+    </div>
+
+    <div class="dq card tint" id="dq0">
+      <p class="quiz-q" style="text-align:right">🗝️ الباب الأول — حاول بنفسك ❺: افترض أنك تابعتِ توزيع مجموعتين من البيانات. أوجدي المدى الربيعي لكل مجموعة، ثم حددي أي المجموعتين أكثر تشتتًا بالنسبة لمقياس المدى الربيعي:</p>
+      <div class="grid2">
+        <div class="card" style="border-top:6px solid var(--blue)"><h3 style="margin:0 0 6px; text-align:center; color:var(--blue)">المجموعة ❶</h3><div class="plot" data-plot="box:7|17|1|8,10,12,13,15"></div></div>
+        <div class="card" style="border-top:6px solid var(--pink)"><h3 style="margin:0 0 6px; text-align:center; color:var(--pink)">المجموعة ❷</h3><div class="plot" data-plot="box:7|17|1|9,10,13,15,16"></div></div>
+      </div>
+      <div class="opts" data-qid="door1q" data-pts="3">
+        <button class="opt">المجموعة ❶</button>
+        <button class="opt" data-ok="1">المجموعة ❷</button>
+      </div>
+      <div class="fb" id="fb_door1q"></div>
+      <div class="note-box" style="display:none" id="sol_door1q">
+        💡 المجموعة ❶: <span class="eq"><b>IQR = 13 − 10 = 3</b></span> ، المجموعة ❷: <span class="eq"><b>IQR = 15 − 10 = 5</b></span> — إذن المجموعة ❷ أكثر تشتتًا! 🔓
+      </div>
+    </div>
+
+    <div class="dq card tint" id="dq1">
+      <p class="quiz-q" style="text-align:right">🗝️ الباب الثاني — التمرين ❹❶: الشكل الآتي يوضح توزيع درجات امتحانين لمجموعة من الطلاب. أوجدي المدى الربيعي لدرجات كل من الامتحانين، وحددي أي الامتحانين أكثر تشتتًا:</p>
+      <div class="grid2">
+        <div class="card" style="border-top:6px solid var(--blue)"><h3 style="margin:0 0 6px; text-align:center; color:var(--blue)">الامتحان الأول</h3><div class="plot" data-plot="box:2|28|2|8,10,14,22,26"></div></div>
+        <div class="card" style="border-top:6px solid var(--pink)"><h3 style="margin:0 0 6px; text-align:center; color:var(--pink)">الامتحان الثاني</h3><div class="plot" data-plot="box:2|28|2|6,8,12,16,24"></div></div>
+      </div>
+      <div class="opts" data-qid="door2q" data-pts="3">
+        <button class="opt" data-ok="1">الامتحان الأول</button>
+        <button class="opt">الامتحان الثاني</button>
+      </div>
+      <div class="fb" id="fb_door2q"></div>
+      <div class="note-box" style="display:none" id="sol_door2q">
+        💡 الامتحان الأول: <span class="eq"><b>IQR = 22 − 10 = 12</b></span> ، الامتحان الثاني: <span class="eq"><b>IQR = 16 − 8 = 8</b></span> — إذن الامتحان الأول أكثر تشتتًا! 🔓
+      </div>
+    </div>
+
+    <div class="dq card tint" id="dq2">
+      <p class="quiz-q" style="text-align:right">🗝️ الباب الثالث — التمرين ❺: الشكل الآتي يوضح توزيع عدد أيام الغياب خلال العام الدراسي لمجموعتين من التلاميذ. أوجدي المدى الربيعي لكل مجموعة، ثم حددي أي المجموعتين أكثر تشتتًا بمقياس المدى الربيعي:</p>
+      <div class="grid2">
+        <div class="card" style="border-top:6px solid var(--blue)"><h3 style="margin:0 0 6px; text-align:center; color:var(--blue)">المجموعة الأولى</h3><div class="plot" data-plot="box:0|20|2|6,8,12,16,18"></div></div>
+        <div class="card" style="border-top:6px solid var(--pink)"><h3 style="margin:0 0 6px; text-align:center; color:var(--pink)">المجموعة الثانية</h3><div class="plot" data-plot="box:0|20|2|8,10,12,14,16"></div></div>
+      </div>
+      <div class="opts" data-qid="door3q" data-pts="3">
+        <button class="opt" data-ok="1">المجموعة الأولى</button>
+        <button class="opt">المجموعة الثانية</button>
+      </div>
+      <div class="fb" id="fb_door3q"></div>
+      <div class="note-box" style="display:none" id="sol_door3q">
+        💡 المجموعة الأولى: <span class="eq"><b>IQR = 16 − 8 = 8</b></span> ، المجموعة الثانية: <span class="eq"><b>IQR = 14 − 10 = 4</b></span> — إذن المجموعة الأولى أكثر تشتتًا! 🔓
+      </div>
+    </div>
+
+    <div id="treasure">
+      <div class="big-emoji floaty">💎🎉</div>
+      <h2 class="h2">مبروك! فتحتِ الأبواب الثلاثة ووصلتِ إلى كنز المعرفة! 👑</h2>
+      <p class="lead">أصبحتِ الآن قادرة على مقارنة تشتت أي مجموعتين كأنكِ إحصائية محترفة! 🌟</p>
+    </div>
+
+    <button class="btn" data-goto="35" data-sound="click">🎓 ماذا تعلمت في هذا الجزء؟</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 36: ناتج التعلم 3 + التقويم البنائي ======================= -->
+<section class="slide" data-theme="green" data-sec="part3">
+  <div class="slide-inner">
+    <div class="badge">🎓 ناتج التعلم — الجزء الثالث</div>
+    <h2 class="h2">ماذا تعلمت في هذا الجزء؟ 🌟</h2>
+    <div class="outcome-card">
+      <div class="oc-title">🎯 ناتج التعلم</div>
+      أقارن تشتت مجموعتين من البيانات باستخدام <b>المدى</b> أو <b>المدى الربيعي</b>، وأحدد المجموعة الأكثر تشتتًا
+      من المخطط الصندوقي، وأوضح أن تساوي مقاييس النزعة المركزية لا يعني بالضرورة تشابه المجموعتين.
+    </div>
+    <div class="card tint">
+      <p class="lead" style="text-align:right">📝 <b>تقويم بنائي سريع (3 أسئلة):</b></p>
+      <p class="quiz-q" style="text-align:right">1) إذا كان المدى الربيعي للمجموعة الأولى 12 وللمجموعة الثانية 5، فأي المجموعتين أكثر تشتتًا؟</p>
+      <div class="opts" data-qid="form3q1" data-pts="2">
+        <button class="opt" data-ok="1">المجموعة الأولى</button>
+        <button class="opt">المجموعة الثانية</button>
+        <button class="opt">متشابهتان في التشتت</button>
+        <button class="opt">لا يمكن التحديد</button>
+      </div>
+      <div class="fb" id="fb_form3q1"></div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">2) صح أم خطأ: «إذا تساوت مقاييس النزعة المركزية لمجموعتين، فلا يعني ذلك بالضرورة أن البيانتين متشابهتان تمامًا»</p>
+      <div class="opts" data-qid="form3q2" data-pts="2">
+        <button class="opt" data-ok="1">✅ صح</button>
+        <button class="opt">❌ خطأ</button>
+      </div>
+      <div class="fb" id="fb_form3q2"></div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q" style="text-align:right">3) من المخطط الصندوقي الآتي، ما قيمة المدى الربيعي؟</p>
+      <div class="plot" data-plot="box:5|55|5|10,20,30,40,50" style="max-width:520px"></div>
+      <div class="opts" data-qid="form3q3" data-pts="2">
+        <button class="opt" data-ok="1">20</button>
+        <button class="opt">40</button>
+        <button class="opt">30</button>
+        <button class="opt">10</button>
+      </div>
+      <div class="fb" id="fb_form3q3"></div>
+    </div>
+    <button class="btn big amber" data-goto="36" data-sound="win">📊 إلى ملخص الدرس والتقويم الختامي!</button>
+  </div>
+</section>
+<!-- ======================= الشريحة 37: ملخص الدرس ======================= -->
+<section class="slide" data-theme="indigo" data-sec="summary">
+  <div class="slide-inner">
+    <div class="badge">📊 ملخص الدرس — خريطة المفاهيم</div>
+    <h2 class="h2">كل ما تعلمتِه اليوم في نظرة واحدة! 🗺️</h2>
+    <div class="cmap">
+      <div class="cnode c1"><b>🧰 مقاييس التشتت:</b> تصف مدى تشابه أو اختلاف مجموعة من القيم أو البيانات، وتقيس مدى تقارب أو ابتعاد القيم عن المركز. ومنها: <b>المدى <span class="eq">(R)</span></b> و<b>المدى الربيعي <span class="eq">(IQR)</span></b> و<b>الانحراف المعياري <span class="eq">(σ)</span></b>.</div>
+      <div class="cnode c2"><b>📏 المدى:</b> الفرق بين أكبر مفرزة وأصغر مفرزة:<br><span class="eq"><b>R = أكبر قيمة − أصغر قيمة</b></span><br>مثال: <span class="eq">R = 52 − 47 = 5</span></div>
+      <div class="cnode c3"><b>🪜 الربيعات الثلاثة:</b> بعد ترتيب القيم تصاعديًا نحدد: <span class="eq">Q₁</span> الربع الأدنى، <span class="eq">Q₂</span> الوسيط، <span class="eq">Q₃</span> الربع الأعلى — وإذا وقع الربيع بين قيمتين فهو متوسطهما.</div>
+      <div class="cnode c4"><b>📐 المدى الربيعي:</b> الفرق بين الربع الأعلى والربع الأدنى:<br><span class="eq"><b>IQR = Q₃ − Q₁</b></span><br>وهو مدى النصف الأوسط من البيانات — مثال: <span class="eq">IQR = 15 − 8 = 7</span></div>
+      <div class="cnode c5"><b>🌡️ صغر المدى وكِبَرُه:</b> قيمة المدى الصغيرة → البيانات قريبة من بعضها (تقارب)، وقيمة المدى الكبيرة → البيانات متباعدة (تشتت). والتشتت يعبّر عن مدى تجانس المجموعة.</div>
+      <div class="cnode c6"><b>🥊 المقارنة بين المجموعتين:</b> المجموعة ذات المدى أو المدى الربيعي <b>الأكبر</b> هي الأكثر تشتتًا — حتى لو تساوت مقاييس النزعة المركزية! (مثل المجموعتين A وB: مداهما 9 و71)</div>
+    </div>
+    <div class="note-box">
+      ⚠️ <b>تنبيه مهم من الدرس:</b> من عيوب المدى أنه يعتمد على قيمتين فقط (أكبر قيمة، أصغر قيمة) مع إهمال باقي القيم،
+      لذلك يتأثر بالقيم المتطرفة، والمدى الربيعي أكثر دقة مع وجود القيم المتطرفة.
+    </div>
+    <button class="btn big" data-goto="37" data-sound="click">🏆 إلى التقويم الختامي</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 38: التقويم الختامي ======================= -->
+<section class="slide" data-theme="gold" data-sec="quiz">
+  <div class="slide-inner">
+    <div class="badge">🏆 التقويم الختامي — أسئلة الكتاب: «الاختبار من متعدد» + «تمارين 16»</div>
+    <h2 class="h2">المسابقة الكبرى! 🎙️</h2>
+    <p class="lead">11 سؤالًا من كتابك نفسه — كل إجابة صحيحة = <b>+3 نقاط</b> للطالبة المشاركة ⭐</p>
+    <div id="quizPager">
+      <div id="quizDots"></div>
+      <div id="quizQBox"></div>
+      <div class="btn-row">
+        <button class="btn ghost" id="quizPrev">⬅ السابق</button>
+        <button class="btn" id="quizNext">التالي ➡</button>
+        <button class="btn green" id="quizFinish" style="display:none">🏁 عرض النتيجة النهائية</button>
+        <button class="btn amber" id="quizRetry" style="display:none">🔄 إعادة المحاولة</button>
+      </div>
+      <div id="quizResult"></div>
+    </div>
+    <button class="btn" data-goto="38" data-sound="click">💭 إلى «فكّري خارج الصندوق!»</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 39: فكّري خارج الصندوق ======================= -->
+<section class="slide" data-theme="amber" data-sec="extra">
+  <div class="slide-inner">
+    <div class="badge">🧠 فكّري خارج الصندوق!</div>
+    <div class="big-emoji">📦💡</div>
+    <div class="card tint">
+      <p class="quiz-q">المجموعتان <span class="eq">A</span> و<span class="eq">B</span> في لغز بداية الدرس لهما
+      <b>نفس الوسط الحسابي (62)</b> و<b>نفس الوسيط (65)</b> و<b>نفس المنوال (65)</b>.
+      <br><br>🧠 <b>فسّري بألفاظك:</b> لماذا لا يكفي هذا للحكم على أي المجموعتين كان أداؤها أكثر انتظامًا؟
+      وبيّني كيف يكشف <b>المدى</b> هذا الفرق بينهما.</p>
+      <textarea class="ref-text" id="thinkBox" placeholder="اكتبي طريقة تفكيرك هنا…"></textarea>
+      <div class="btn-row">
+        <button class="btn green" id="thinkSubmit">📤 أرسلي إجابتك</button>
+      </div>
+      <div class="fb" id="fb_think"></div>
+    </div>
+    <div class="note-box" id="thinkModel" style="display:none">
+      🌟 <b>فكرة إجابة نموذجية (قارني بها ما كتبتِ):</b><br>
+      مقاييس النزعة المركزية تحدد القيمة التي تتمركز حولها البيانات فقط، لكنها لا تخبرنا كيف تتباعد القيم حولها.
+      المجموعتان تتساويان في هذه المقاييس، لكن درجات <span class="eq">A</span> تتراوح بين 56 و65 (مداها 9) وهي متقاربة،
+      بينما درجات <span class="eq">B</span> تتراوح بين 28 و99 (مداها 71) وهي متباعدة — فالمدى يكشف الفرق الذي تخفيه مقاييس النزعة المركزية!
+    </div>
+    <button class="btn" data-goto="39" data-sound="click">🌍 إلى «الرياضيات في حياتنا»</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 40: الربط بالمواد الأخرى ======================= -->
+<section class="slide" data-theme="teal" data-sec="extra">
+  <div class="slide-inner">
+    <div class="badge">🌍 الرياضيات في حياتنا والمواد الأخرى</div>
+    <h2 class="h2">الرياضيات والأرصاد الجوية 🌦️</h2>
+    <div class="grid2">
+      <div class="card" style="border-top:6px solid var(--teal)">
+        <h3 style="margin:0 0 8px">🧮 من الرياضيات</h3>
+        <p class="lead" style="text-align:right">من «مفاهيم وأصطلاحات» الكتاب: يظهر مصطلح <b>المدى</b> في مجال
+        <b>الأرصاد الجوية</b>، حيث يمكن أن يكون للمدى اليومي لدرجات الحرارة دلالة مهمة.</p>
+      </div>
+      <div class="card" style="border-top:6px solid var(--blue)">
+        <h3 style="margin:0 0 8px">🌦️ من العلوم (الأرصاد الجوية)</h3>
+        <p class="lead" style="text-align:right">يستخدم خبراء الطقس <b>المدى اليومي لدرجات الحرارة</b> — وهو الفرق بين
+        أعلى وأدنى درجة حرارة تُسجل في اليوم — لوصف مدى اعتدال الطقس أو تطرفه في المدن المختلفة.</p>
+      </div>
+    </div>
+    <div class="card tint">
+      <p class="quiz-q">🌦️ <b>تحدٍّ من خبير الطقس:</b> إذا كانت أعلى درجة حرارة مسجلة في يومٍ ما <b>38°</b>
+      وأدنى درجة <b>21°</b>، فما <b>المدى اليومي</b> لدرجات الحرارة؟</p>
+      <div class="ans-row" data-qid="weather" data-pts="2" data-accept="17">
+        <input class="ans-input" type="text" inputmode="numeric" placeholder="المدى = ؟ درجة" autocomplete="off">
+        <button class="btn check-btn">✔ تحققي</button>
+      </div>
+      <div class="fb" id="fb_weather"></div>
+      <div class="note-box" style="display:none" id="sol_weather">
+        💡 <span class="eq"><b>المدى اليومي = 38 − 21 = 17 درجة</b></span> — يوم معتدل نسبيًا! 🌤️
+      </div>
+    </div>
+    <div class="note-box">
+      💡 <b>اقتراح للمعلمة:</b> يمكن تمديد النشاط بمقارنة المدى اليومي لدرجات حرارة مدينتين من نشرة الطقس الفعلية —
+      وهذا الربط مقترح إثرائي يحتاج إلى اعتماد المعلمة.
+    </div>
+    <button class="btn" data-goto="40" data-sound="click">🌸 إلى التأمل والتقييم الذاتي</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 41: التأمل والتقييم الذاتي ======================= -->
+<section class="slide" data-theme="pink" data-sec="extra">
+  <div class="slide-inner">
+    <div class="badge">🌸 التأمل والتقييم الذاتي</div>
+    <h2 class="h2">دقيقة مع نفسك… بصراحة! 💖</h2>
+    <div class="ref-block card tint">
+      <div class="ref-q">1️⃣ ماذا تعلمتِ اليوم؟ (اختاري كل ما ينطبق)</div>
+      <div class="ref-chips" data-ref="learn">
+        <button class="rchip">المدى <span class="eq">(R)</span></button>
+        <button class="rchip">المدى الربيعي <span class="eq">(IQR)</span></button>
+        <button class="rchip">الربيعات <span class="eq">Q₁ ، Q₂ ، Q₃</span></button>
+        <button class="rchip">قراءة المخطط الصندوقي</button>
+        <button class="rchip">مقارنة تشتت مجموعتين</button>
+      </div>
+    </div>
+    <div class="ref-block card tint">
+      <div class="ref-q">2️⃣ ما المفهوم الذي فهمتِه بسهولة؟</div>
+      <div class="ref-chips" data-ref="easy">
+        <button class="rchip">المدى</button>
+        <button class="rchip">المدى الربيعي</button>
+        <button class="rchip">قراءة الجداول والمخططات</button>
+        <button class="rchip">كلها فهمتُها بسهولة!</button>
+      </div>
+    </div>
+    <div class="ref-block card tint">
+      <div class="ref-q">3️⃣ ما المهارة التي تحتاجين مزيدًا من التدريب عليها؟</div>
+      <div class="ref-chips" data-ref="need">
+        <button class="rchip">حساب المدى</button>
+        <button class="rchip">إيجاد الربيعات</button>
+        <button class="rchip">المدى الربيعي من المخططات</button>
+        <button class="rchip">لا شيء — أنا جاهزة للاختبار! 💪</button>
+      </div>
+    </div>
+    <button class="btn big green" id="reflectSave">💾 حفظ تأملي</button>
+  </div>
+</section>
+
+<!-- ======================= الشريحة 42: الإنجاز والختام ======================= -->
+<section class="slide" data-theme="gold" data-sec="closing">
+  <div class="slide-inner">
+    <div class="big-emoji floaty" id="closeEmoji">👑🎉</div>
+    <div class="badge">🏆 شريحة الإنجاز والختام</div>
+    <h2 class="h1" style="font-size:clamp(22px,4vw,40px)">مبروك! أكملتِ درس «مقاييس التشتت» بنجاح! 🎊</h2>
+    <p class="lead">أنتِ اليوم إحصائية صغيرة قادرة على قياس <b>تشتت</b> أي بيانات ووصفها وصفًا كاملًا! 🌟</p>
+    <div class="card tint" style="max-width:560px; text-align:center">
+      <p class="lead">مجموع نقاطك المكتسبة من كل الأنشطة:</p>
+      <div id="finalScore">0</div>
+      <div class="stars" id="finalStars">⭐⭐⭐</div>
+      <p class="lead" id="finalMsg"></p>
+      <p class="lead" style="font-size:.9em">💡 النقاط محفوظة في لوحة الطالبات — اختصّ النقاط للطالبة المشاركة من زر 🏆 في الأعلى.</p>
+    </div>
+    <div class="note-box" style="max-width:640px">
+      💌 <b>رسالة لكل بطلات الصف:</b> التعلم الحقيقي يبدأ من سؤال بسيط: «كيف تقارن؟» — اليوم تعلمتِ أن التشابه الظاهري
+      قد يخفي فروقًا كبيرة… وهذا يخدمك في الرياضيات وفي الحياة! ✨
+    </div>
+    <div class="btn-row">
+      <button class="btn green big" id="btnCelebrate">🎊 احتفلي مرة أخرى!</button>
+      <button class="btn amber big" id="btnRedo">🔄 إعادة الأنشطة</button>
+      <button class="btn ghost big" id="btnReviewQ">📚 مراجعة الأسئلة</button>
+    </div>
+  </div>
+</section>
+</div><!-- /deck -->
+
+<!-- ======================= شريط التنقل السفلي ======================= -->
+<nav id="navbar">
+  <div class="navmid">
+    <button class="navbtn" id="prevBtn">➡ السابقة</button>
+    <span id="slideCounter">الشريحة 1 من 42</span>
+    <button class="navbtn" id="nextBtn">⬅ التالية</button>
+  </div>
+  <button class="navbtn" id="menuBtn2" style="background:linear-gradient(135deg,var(--teal),#55efc4); color:#00443c">☰ فهرس الدرس</button>
+</nav>
+
+<!-- ======================= نافذة فهرس الدرس ======================= -->
+<div class="overlay" id="menuOverlay">
+  <div class="modal">
+    <button class="close-x" data-close="menuOverlay">✕ إغلاق</button>
+    <h3>📚 فهرس الدرس — انتقلي إلى أي قسم</h3>
+    <div class="menu-sec"><h4>🎬 البداية</h4>
+      <div class="menu-links">
+        <button class="mlink" data-goto="0">الغلاف</button>
+        <button class="mlink" data-goto="1">المراجعة القبلية</button>
+        <button class="mlink" data-goto="2">س1: الوسط الحسابي</button>
+        <button class="mlink" data-goto="4">س3: المنوال</button>
+        <button class="mlink" data-goto="6">س5: إكمال</button>
+        <button class="mlink" data-goto="8">نتيجة المراجعة</button>
+      </div>
+    </div>
+    <div class="menu-sec"><h4>🧩 التهيئة واكتشاف العنوان</h4>
+      <div class="menu-links">
+        <button class="mlink" data-goto="9">لغز المجموعتين</button>
+        <button class="mlink" data-goto="10">كشف عنوان الدرس</button>
+      </div>
+    </div>
+    <div class="menu-sec"><h4>📘 الجزء الأول: المدى</h4>
+      <div class="menu-links">
+        <button class="mlink" data-goto="11">مقدمة</button>
+        <button class="mlink" data-goto="12">ما مقياس التشتت؟</button>
+        <button class="mlink" data-goto="13">تعريف المدى</button>
+        <button class="mlink" data-goto="14">المثال ❶ محلول</button>
+        <button class="mlink" data-goto="15">وضحة عامة</button>
+        <button class="mlink" data-goto="16">مميزات وعيوب المدى</button>
+        <button class="mlink" data-goto="17">🎡 عجلة الحظ</button>
+        <button class="mlink" data-goto="18">🃏 البطاقات المخفية</button>
+        <button class="mlink" data-goto="19">📦 صندوق المفاجآت</button>
+        <button class="mlink" data-goto="20">ناتج التعلم والتقويم</button>
+      </div>
+    </div>
+    <div class="menu-sec"><h4>📕 الجزء الثاني: المدى الربيعي</h4>
+      <div class="menu-links">
+        <button class="mlink" data-goto="22">مقدمة</button>
+        <button class="mlink" data-goto="23">الربيعات الثلاثة</button>
+        <button class="mlink" data-goto="24">تعريف المدى الربيعي</button>
+        <button class="mlink" data-goto="25">المثال ❺ محلول</button>
+        <button class="mlink" data-goto="26">المثال ❻ الجدول والمخطط</button>
+        <button class="mlink" data-goto="27">🎡 اختاري تحديك</button>
+        <button class="mlink" data-goto="28">🧩 المطابقة</button>
+        <button class="mlink" data-goto="29">ناتج التعلم والتقويم</button>
+      </div>
+    </div>
+    <div class="menu-sec"><h4>📗 الجزء الثالث: المقارنة بين المجموعات</h4>
+      <div class="menu-links">
+        <button class="mlink" data-goto="31">مقدمة</button>
+        <button class="mlink" data-goto="32">المثال ❼</button>
+        <button class="mlink" data-goto="33">لغز البداية — الحل الكامل</button>
+        <button class="mlink" data-goto="34">🗝️ غرفة الهروب</button>
+        <button class="mlink" data-goto="35">ناتج التعلم والتقويم</button>
+      </div>
+    </div>
+    <div class="menu-sec"><h4>🏁 الختام</h4>
+      <div class="menu-links">
+        <button class="mlink" data-goto="36">📊 ملخص الدرس</button>
+        <button class="mlink" data-goto="37">🏆 التقويم الختامي</button>
+        <button class="mlink" data-goto="38">🧠 فكّري خارج الصندوق</button>
+        <button class="mlink" data-goto="39">🌍 الربط بالمواد الأخرى</button>
+        <button class="mlink" data-goto="40">🌸 التأمل الذاتي</button>
+        <button class="mlink" data-goto="41">👑 شريحة الإنجاز</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= نافذة لوحة الطالبات ======================= -->
+<div class="overlay" id="studentsOverlay">
+  <div class="modal">
+    <button class="close-x" data-close="studentsOverlay">✕ إغلاق</button>
+    <h3>🏆 لوحة الطالبات والنقاط</h3>
+    <div class="btn-row">
+      <button class="btn pink big" id="randomStudentBtn">🎲 اختيار طالبة عشوائية</button>
+      <button class="btn amber" id="resetPointsBtn">♻️ إعادة ضبط النقاط</button>
+    </div>
+    <div id="randomResult"></div>
+    <div class="add-row">
+      <input type="text" id="newStudentName" placeholder="اسم الطالبة الجديدة…">
+      <button class="btn green" id="addStudentBtn">➕ إضافة طالبة</button>
+    </div>
+    <div class="stu-list" id="stuList"></div>
+    <p class="lead" style="font-size:.85em">💡 اضغطي ⭐ لتعيين الطالبة المشاركة الحالية — النقاط المكتسبة من الأنشطة تُضاف لها تلقائيًا، ويمكن لك إضافة أو خصم النقاط يدويًا بـ + / −.</p>
+  </div>
+</div>
+
+<!-- ======================= نافذة المؤقت ======================= -->
+<div class="overlay" id="timerOverlay">
+  <div class="modal" style="max-width:420px">
+    <button class="close-x" data-close="timerOverlay">✕ إغلاق</button>
+    <h3>⏱️ مؤقت الأنشطة</h3>
+    <div id="timerFace">01:00</div>
+    <div class="timer-presets">
+      <button class="btn ghost" data-timer="60">1 دقيقة</button>
+      <button class="btn ghost" data-timer="180">3 دقائق</button>
+      <button class="btn ghost" data-timer="300">5 دقائق</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn green" id="timerStart">▶ بدء</button>
+      <button class="btn amber" id="timerPause">⏸ إيقاف مؤقت</button>
+      <button class="btn" id="timerReset">↻ تصفير</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ============================================================
+   المحرك الأساسي: الحالة، التخزين، الصوت، التنقل، الطالبات، المؤقت
+============================================================ */
+const LS_KEY = 'stats_lesson16_v1';
+const DEFAULT_STUDENTS = ['هاجر علاء','اسيل عبدالعاطي','اسيل','سما محمد','سما محمود','فريده','حنين','منه','نور','رغد','يارا إيهاب','تقي','رودينا حسن','رودينا محمد','ريناد','ملك','كنزي','سلمي','حنين ٢','جودي','لوجينا','تمني'];
+
+let S = {
+  slide: 0,
+  answers: {},            // qid -> {done:bool, ok:bool}
+  students: DEFAULT_STUDENTS.map(n => ({name:n, pts:0})),
+  activeStudent: null,
+  sound: true, music: false, reduceMotion: false,
+  quiz: {i:0, answers:{}},
+  thinkDone: false,
+  earnedTotal: 0,
+  matchDone: false,
+  door: 0,
+  reflection: {learn:[], easy:[], need:[]}
+};
+
+function saveS(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+function loadS(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      S = Object.assign(S, d);
+      if(!Array.isArray(S.students) || !S.students.length) S.students = DEFAULT_STUDENTS.map(n => ({name:n, pts:0}));
+    }
+  }catch(e){}
+}
+loadS();
+
+/* ---------------- Toast ---------------- */
+let toastTimer=null;
+function toast(msg, ms=2600){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), ms);
+}
+
+/* ---------------- الصوت (WebAudio) ---------------- */
+let AC=null, masterGain=null, musicTimer=null;
+function ac(){
+  if(!AC){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    masterGain = AC.createGain();
+    masterGain.gain.value = 0.5;
+    masterGain.connect(AC.destination);
+  }
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur=0.18, type='sine', vol=0.22, delay=0){
+  if(!S.sound) return;
+  try{
+    const a=ac(), t=a.currentTime+delay;
+    const o=a.createOscillator(), g=a.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t+dur+0.05);
+  }catch(e){}
+}
+const SND = {
+  click(){ tone(660,0.08,'triangle',0.15); },
+  correct(){ tone(523,0.14,'sine',0.25); tone(659,0.14,'sine',0.25,0.10); tone(784,0.22,'sine',0.28,0.20); },
+  wrong(){ tone(196,0.28,'sawtooth',0.16); tone(147,0.34,'sawtooth',0.14,0.14); },
+  reveal(){ tone(440,0.10,'triangle',0.18); tone(587,0.16,'triangle',0.18,0.08); },
+  win(){ [523,659,784,1047].forEach((f,i)=>tone(f,0.22,'sine',0.26,i*0.13)); tone(1319,0.4,'sine',0.22,0.55); },
+  wheelTick(){ tone(880,0.05,'square',0.08); },
+  open(){ tone(392,0.12,'triangle',0.2); tone(523,0.2,'triangle',0.2,0.10); },
+  door(){ tone(233,0.3,'sawtooth',0.12); tone(311,0.25,'sawtooth',0.12,0.22); tone(466,0.3,'triangle',0.2,0.42); },
+  flip(){ tone(500,0.09,'triangle',0.16); tone(700,0.09,'triangle',0.14,0.07); },
+  tick(){ tone(1200,0.06,'sine',0.14); },
+  pick(){ for(let i=0;i<6;i++) tone(400+Math.random()*500,0.06,'triangle',0.12,i*0.07); }
+};
+const SOUND_MAP = {click:'click', win:'win', reveal:'reveal', wheel:'wheelTick', door:'door', open:'open', flip:'flip'};
+function playByName(n){ if(SOUND_MAP[n]) SND[SOUND_MAP[n]](); }
+
+/* موسيقى خلفية هادئة اختيارية */
+function startMusic(){
+  if(musicTimer) return;
+  const notes=[262,330,392,523,392,330,294,330];
+  let i=0;
+  musicTimer = setInterval(()=>{
+    if(!S.music || !S.sound) return;
+    tone(notes[i%notes.length], 1.4, 'sine', 0.045);
+    if(i%2===0) tone(notes[i%notes.length]*1.5, 1.2, 'sine', 0.03, 0.3);
+    i++;
+  }, 1600);
+}
+function stopMusic(){ clearInterval(musicTimer); musicTimer=null; }
+
+/* ---------------- Confetti ---------------- */
+const confCanvas = document.getElementById('confettiCanvas');
+const cctx = confCanvas.getContext('2d');
+let confs=[];
+function sizeCanvas(){ confCanvas.width=innerWidth; confCanvas.height=innerHeight; }
+sizeCanvas(); addEventListener('resize', sizeCanvas);
+const CONF_COLORS=['#6c5ce7','#00b8a9','#f6b93b','#e84393','#55efc4','#fd79a8','#74b9ff'];
+function burst(x,y,n=28){
+  if(S.reduceMotion) return;
+  for(let i=0;i<n;i++){
+    confs.push({x,y,vx:(Math.random()-0.5)*9,vy:Math.random()*-9-3,g:0.22+Math.random()*0.14,
+      s:5+Math.random()*6,c:CONF_COLORS[(Math.random()*CONF_COLORS.length)|0],r:Math.random()*6.28,vr:(Math.random()-0.5)*0.3,life:70+Math.random()*40});
+  }
+}
+function confettiLoop(){
+  cctx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  confs = confs.filter(p=>p.life>0 && p.y<confCanvas.height+30);
+  for(const p of confs){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.r+=p.vr; p.life--;
+    cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.r);
+    cctx.fillStyle=p.c; cctx.globalAlpha=Math.min(1,p.life/40);
+    cctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); cctx.restore();
+  }
+  requestAnimationFrame(confettiLoop);
+}
+confettiLoop();
+function celebrate(){ SND.win(); burst(innerWidth*0.3,innerHeight*0.35,40); burst(innerWidth*0.7,innerHeight*0.35,40); setTimeout(()=>burst(innerWidth*0.5,innerHeight*0.25,50),350); }
+
+/* ---------------- التنقل بين الشرائح ---------------- */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const TOTAL = slides.length;
+let cur = Math.min(S.slide||0, TOTAL-1);
+const counter=document.getElementById('slideCounter'), progress=document.getElementById('progressBar');
+function updateChrome(){
+  counter.textContent = `الشريحة ${cur+1} من ${TOTAL}`;
+  progress.style.width = ((cur+1)/TOTAL*100)+'%';
+  document.getElementById('prevBtn').disabled = cur===0;
+  document.getElementById('nextBtn').disabled = cur===TOTAL-1;
+  document.querySelectorAll('#menuOverlay .mlink').forEach(b=>b.classList.toggle('cur', +b.dataset.goto===cur));
+}
+function goTo(idx, user=true){
+  idx = Math.max(0, Math.min(TOTAL-1, idx));
+  const forward = idx>=cur;
+  slides[cur].classList.remove('active','anim-r','anim-l');
+  cur = idx; S.slide = idx; saveS();
+  const el = slides[cur];
+  el.classList.add('active');
+  if(!S.reduceMotion){ el.classList.add(forward?'anim-r':'anim-l'); }
+  el.scrollTop = 0;
+  updateChrome();
+  renderPlotsIn(el);
+  if(el.dataset.sec==='closing') fillClosing();
+  if(el.dataset.sec==='review' && el.querySelector('#revScore')) fillReviewResult();
+}
+function next(){ goTo(cur+1); }
+function prev(){ goTo(cur-1); }
+document.getElementById('nextBtn').onclick = ()=>{ SND.click(); next(); };
+document.getElementById('prevBtn').onclick = ()=>{ SND.click(); prev(); };
+
+/* تفويض الأزرار العامة */
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-goto]');
+  if(g){ goTo(+g.dataset.goto); playByName(g.dataset.sound||'click'); const ov=g.closest('.overlay'); if(ov) ov.classList.remove('show'); return; }
+  const c = e.target.closest('[data-close]');
+  if(c){ document.getElementById(c.dataset.close).classList.remove('show'); SND.click(); }
+});
+document.getElementById('menuBtn2').onclick = openMenu;
+document.getElementById('btnMenu').onclick = openMenu;
+function openMenu(){ document.getElementById('menuOverlay').classList.add('show'); SND.click(); }
+
+/* لوحة المفاتيح واللمس */
+document.addEventListener('keydown', e=>{
+  if(e.target.matches('input,textarea')) return;
+  if(document.querySelector('.overlay.show')){ if(e.key==='Escape') document.querySelector('.overlay.show').classList.remove('show'); return; }
+  if(e.key==='ArrowLeft' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); next(); }
+  if(e.key==='ArrowRight' || e.key==='PageUp'){ e.preventDefault(); prev(); }
+  if(e.key==='f' || e.key==='F') toggleFull();
+});
+let tX=0;
+document.addEventListener('touchstart', e=>{ tX=e.changedTouches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  const dx=e.changedTouches[0].clientX-tX;
+  if(Math.abs(dx)>70 && !e.target.closest('input,textarea,.modal,.flip,.plot')){ dx<0? next() : prev(); }
+}, {passive:true});
+
+/* ---------------- أدوات الشريط العلوي ---------------- */
+document.getElementById('btnSound').onclick = function(){
+  S.sound=!S.sound; this.classList.toggle('on', S.sound);
+  this.textContent = S.sound?'🔊':'🔇'; saveS();
+  if(S.sound) SND.click();
+};
+document.getElementById('btnMusic').onclick = function(){
+  S.music=!S.music; this.classList.toggle('on', S.music);
+  saveS();
+  if(S.music){ startMusic(); toast('🎵 تم تشغيل الموسيقى الهادئة'); } else { stopMusic(); toast('🔇 تم إيقاف الموسيقى'); }
+};
+document.getElementById('btnMotion').onclick = function(){
+  S.reduceMotion=!S.reduceMotion; this.classList.toggle('on', S.reduceMotion);
+  document.body.classList.toggle('reduce-motion', S.reduceMotion);
+  saveS(); toast(S.reduceMotion?'🌀 تم تقليل الحركة':'✨ تمت استعادة الحركات');
+};
+document.getElementById('btnFull').onclick = toggleFull;
+function toggleFull(){
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen().catch(()=>toast('تعذر فتح ملء الشاشة')); }
+  else document.exitFullscreen();
+}
+document.getElementById('btnRestart').onclick = ()=>{
+  if(confirm('هل تريدين إعادة تشغيل العرض من البداية؟\n(نقاط الطالبات محفوظة ولن تُمس)')){
+    S.answers={}; S.quiz={i:0,answers:{}}; S.earnedTotal=0; S.matchDone=false; S.door=0; S.thinkDone=false;
+    saveS(); location.reload();
+  }
+};
+document.getElementById('btnStudents').onclick = ()=>{ document.getElementById('studentsOverlay').classList.add('show'); renderStudents(); SND.click(); };
+document.getElementById('btnTimer').onclick = ()=>{ document.getElementById('timerOverlay').classList.add('show'); SND.click(); };
+
+/* ---------------- نظام الطالبات والنقاط ---------------- */
+const stuList=document.getElementById('stuList');
+function renderStudents(){
+  stuList.innerHTML='';
+  [...S.students].map((s,i)=>({s,i})).sort((a,b)=>b.s.pts-a.s.pts).forEach(({s,i})=>{
+    const d=document.createElement('div');
+    d.className='stu-card'+(S.activeStudent===i?' active':'');
+    d.innerHTML=`<button class="pt-btn star${S.activeStudent===i?' on':''}" title="تعيين كطالبة مشاركة">⭐</button>
+      <span class="nm">${s.name}</span><span class="pts">${s.pts}</span>
+      <button class="pt-btn plus" data-d="1" title="+1">+</button>
+      <button class="pt-btn minus" data-d="-1" title="−1">−</button>
+      <button class="pt-btn plus" data-d="5" title="+5" style="font-size:11px">+5</button>
+      <button class="pt-btn minus" data-d="-5" title="−5" style="font-size:11px">−5</button>`;
+    d.querySelector('.star').onclick=()=>{ S.activeStudent=(S.activeStudent===i?null:i); saveS(); renderStudents(); updateStudentChip(); SND.click(); };
+    d.querySelectorAll('.pt-btn[data-d]').forEach(b=>b.onclick=()=>{
+      s.pts=Math.max(0,s.pts+ (+b.dataset.d)); saveS(); renderStudents(); updateStudentChip();
+      SND.click(); toast(`${b.dataset.d>0?'⭐':'➖'} ${s.name}: ${s.pts} نقطة`);
+    });
+    stuList.appendChild(d);
+  });
+}
+function updateStudentChip(){
+  const chip=document.querySelector('#activeStudentChip .nm');
+  chip.textContent = S.activeStudent!=null && S.students[S.activeStudent] ? S.students[S.activeStudent].name : 'اختاري طالبة';
+}
+document.getElementById('addStudentBtn').onclick = ()=>{
+  const inp=document.getElementById('newStudentName');
+  const n=inp.value.trim();
+  if(!n){ toast('اكتبي اسم الطالبة أولًا'); return; }
+  S.students.push({name:n, pts:0}); saveS(); inp.value=''; renderStudents(); SND.correct(); toast('🎓 تمت إضافة الطالبة: '+n);
+};
+document.getElementById('resetPointsBtn').onclick = ()=>{
+  if(confirm('إعادة ضبط نقاط جميع الطالبات إلى الصفر؟')){
+    S.students.forEach(s=>s.pts=0); S.activeStudent=null; saveS(); renderStudents(); updateStudentChip();
+    toast('♻️ تمت إعادة ضبط النقاط');
+  }
+};
+let pickShuffle=null;
+document.getElementById('randomStudentBtn').onclick = ()=>{
+  if(!S.students.length) return;
+  const box=document.getElementById('randomResult');
+  box.classList.add('show');
+  let t=0; const total=16;
+  clearInterval(pickShuffle);
+  SND.pick();
+  pickShuffle=setInterval(()=>{
+    box.innerHTML='🎲 '+S.students[(Math.random()*S.students.length)|0].name;
+    t++;
+    if(t>=total){
+      clearInterval(pickShuffle);
+      const idx=(Math.random()*S.students.length)|0;
+      const s=S.students[idx];
+      S.activeStudent=idx; saveS(); renderStudents(); updateStudentChip();
+      box.innerHTML=`🎉 الطالبة المشاركة: <span class="rname">${s.name}</span> 🎉`;
+      SND.win(); burst(innerWidth/2, innerHeight*0.4, 36);
+    }
+  },110);
+};
+function awardPoints(pts, reason){
+  if(S.activeStudent==null || !S.students[S.activeStudent]){
+    toast('⚠️ عيّني الطالبة المشاركة أولًا من زر 🏆 النقاط أعلى الشاشة');
+    return false;
+  }
+  const st=S.students[S.activeStudent];
+  st.pts += pts; S.earnedTotal += pts; saveS();
+  renderStudents(); updateStudentChip();
+  toast(`⭐ +${pts} نقاط لـ ${st.name} ${reason||''}`);
+  return true;
+}
+
+/* ---------------- المؤقت ---------------- */
+let tLeft=60, tRun=null;
+const tFace=document.getElementById('timerFace');
+function tRender(){
+  const m=String(Math.floor(tLeft/60)).padStart(2,'0'), s=String(tLeft%60).padStart(2,'0');
+  tFace.textContent=`${m}:${s}`;
+  tFace.classList.toggle('warn', tLeft<=10 && tRun);
+}
+document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>{ tLeft=+b.dataset.timer; tRender(); SND.click(); });
+document.getElementById('timerStart').onclick = ()=>{
+  clearInterval(tRun);
+  tRun=setInterval(()=>{
+    tLeft--; tRender();
+    if(tLeft<=5 && tLeft>0) SND.tick();
+    if(tLeft<=0){ clearInterval(tRun); tRun=null; SND.wrong(); toast('⏰ انتهى وقت النشاط!'); }
+  },1000);
+  tRender(); SND.click();
+};
+document.getElementById('timerPause').onclick = ()=>{ clearInterval(tRun); tRun=null; tRender(); SND.click(); };
+document.getElementById('timerReset').onclick = ()=>{ clearInterval(tRun); tRun=null; tLeft=60; tRender(); SND.click(); };
+
+/* ---------------- استرجاع الإعدادات ---------------- */
+document.getElementById('btnSound').classList.toggle('on', S.sound);
+document.getElementById('btnSound').textContent = S.sound?'🔊':'🔇';
+document.getElementById('btnMusic').classList.toggle('on', S.music);
+if(S.music) startMusic();
+document.getElementById('btnMotion').classList.toggle('on', S.reduceMotion);
+document.body.classList.toggle('reduce-motion', S.reduceMotion);
+updateStudentChip();
+</script>
+<script>
+/* ============================================================
+   محرك الألعاب: خيارات، إدخال، كشف تدريجي، عجلة، بطاقات، صناديق،
+   مطابقة، غرفة الهروب، الاختبار الختامي، رسوم SVG
+============================================================ */
+
+/* ---------------- تطبيع الإجابات ---------------- */
+function norm(v){
+  if(v==null) return '';
+  const AR={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+  let s=String(v).replace(/[٠-٩۰-۹]/g, d=>AR[d]||d);
+  s=s.replace(/[\s\u200f\u200e]/g,'').replace(/،/g,',').replace(/٫/g,'.').replace(/[؟.]+$/,'');
+  return s;
+}
+function normNum(v){ const s=norm(v); const f=parseFloat(s); return isNaN(f)?null:f; }
+
+/* ---------------- رسوم المخططات ---------------- */
+function svgEl(html){ const d=document.createElement('div'); d.innerHTML=html; return d.firstElementChild; }
+function renderDot(container, axisMin, axisMax, step, counts){
+  const W=760,H=150,pl=34,pr=34,ay=104;
+  const xs=v=> pl + (v-axisMin)/(axisMax-axisMin)*(W-pl-pr);
+  let ticks='',labels='',dots='';
+  for(let v=axisMin; v<=axisMax+1e-9; v+=step){
+    const x=xs(v);
+    ticks+=`<line x1="${x}" y1="${ay}" x2="${x}" y2="${ay+7}" stroke="#9a94c9" stroke-width="1.5"/>`;
+    labels+=`<text x="${x}" y="${ay+22}" text-anchor="middle" font-size="13" font-weight="700" fill="#5a5580">${+v.toFixed(2)}</text>`;
+  }
+  const n=Math.max(...Object.values(counts),1);
+  for(const [v,c] of Object.entries(counts)){
+    const x=xs(+v);
+    for(let i=0;i<c;i++){
+      dots+=`<circle cx="${x}" cy="${ay-14-i*13}" r="5" fill="#6c5ce7" stroke="#4834d4"/>`;
+    }
+  }
+  container.innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <line x1="${pl-8}" y1="${ay}" x2="${W-pr+8}" y2="${ay}" stroke="#6c5ce7" stroke-width="2"/>
+    <polygon points="${W-pr+16},${ay} ${W-pr+6},${ay-5} ${W-pr+6},${ay+5}" fill="#6c5ce7"/>
+    ${ticks}${labels}${dots}</svg>`;
+}
+function renderBox(container, axisMin, axisMax, step, vals){
+  const W=760,H=160,pl=34,pr=34,ay=96;
+  const xs=v=> pl + (v-axisMin)/(axisMax-axisMin)*(W-pl-pr);
+  const [mn,q1,q2,q3,mx]=vals;
+  let ticks='',labels='';
+  for(let v=axisMin; v<=axisMax+1e-9; v+=step){
+    const x=xs(v);
+    ticks+=`<line x1="${x}" y1="${ay}" x2="${x}" y2="${ay+7}" stroke="#9a94c9" stroke-width="1.5"/>`;
+    labels+=`<text x="${x}" y="${ay+23}" text-anchor="middle" font-size="13" font-weight="700" fill="#5a5580">${+v.toFixed(2)}</text>`;
+  }
+  const bx=xs(q1), bw=xs(q3)-xs(q1);
+  const vlabels=[[mn,'min'],[q1,'Q₁'],[q2,'Q₂'],[q3,'Q₃'],[mx,'max']].map(([v,t])=>
+    `<text x="${xs(v)}" y="${ay-42}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b8860b">${+v.toFixed(2)}${t==='Q₂'?'':' '}</text>`).join('');
+  container.innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <line x1="${xs(mn)}" y1="${ay-22}" x2="${xs(q1)}" y2="${ay-22}" stroke="#6c5ce7" stroke-width="2"/>
+    <line x1="${xs(q3)}" y1="${ay-22}" x2="${xs(mx)}" y2="${ay-22}" stroke="#6c5ce7" stroke-width="2"/>
+    <line x1="${xs(mn)}" y1="${ay-30}" x2="${xs(mn)}" y2="${ay-14}" stroke="#6c5ce7" stroke-width="2.5"/>
+    <line x1="${xs(mx)}" y1="${ay-30}" x2="${xs(mx)}" y2="${ay-14}" stroke="#6c5ce7" stroke-width="2.5"/>
+    <rect x="${bx}" y="${ay-37}" width="${bw}" height="30" fill="#e6e3fb" stroke="#4834d4" stroke-width="2" rx="3"/>
+    <line x1="${xs(q2)}" y1="${ay-37}" x2="${xs(q2)}" y2="${ay-7}" stroke="#e84393" stroke-width="2.5"/>
+    <line x1="${pl-8}" y1="${ay}" x2="${W-pr+8}" y2="${ay}" stroke="#6c5ce7" stroke-width="2"/>
+    <polygon points="${W-pr+16},${ay} ${W-pr+6},${ay-5} ${W-pr+6},${ay+5}" fill="#6c5ce7"/>
+    ${ticks}${labels}${vlabels}</svg>`;
+}
+function renderStem(container, rows, key){
+  let body='';
+  for(const [st,lv] of rows){
+    body+=`<tr><td style="font-weight:900" class="eq">${st}</td><td class="eq" style="letter-spacing:6px; text-align:right">${lv.split('').join(' ')}</td></tr>`;
+  }
+  container.innerHTML=`<div class="tbl-wrap"><table class="tt" style="min-width:250px; direction:rtl">
+    <tr><th style="width:30%">الساق</th><th>الأوراق</th></tr>${body}</table></div>
+    ${key?`<p class="lead" style="font-size:.92em; margin:4px 0 0">🔑 ${key}</p>`:''}`;
+}
+function renderPlotsIn(root){
+  if(!root) return;
+  root.querySelectorAll('[data-plot]').forEach(el=>{
+    if(el.dataset.done) return;
+    el.dataset.done='1';
+    const spec=el.dataset.plot;
+    try{
+      if(spec.startsWith('dots:')){
+        const vals=spec.slice(5).split(',').map(Number);
+        const mn=Math.min(...vals), mx=Math.max(...vals);
+        const counts={}; vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+        const step=(mx-mn)<=8?1:5;
+        renderDot(el, mn, mx, step, counts);
+      } else if(spec.startsWith('dot:')){
+        const [mn,mx,st,rest]=spec.slice(4).split('|');
+        const counts={};
+        rest.split(',').forEach(p=>{ const [v,c]=p.split(':'); counts[+v]=+c; });
+        renderDot(el, +mn, +mx, +st, counts);
+      } else if(spec.startsWith('box:')){
+        const [mn,mx,st,rest]=spec.slice(4).split('|');
+        renderBox(el, +mn, +mx, +st, rest.split(',').map(Number));
+      } else if(spec.startsWith('stem:')){
+        const rows=[], parts=spec.slice(5).split(',');
+        let key='';
+        parts.forEach(p=>{
+          if(p.startsWith('KEY:')) key=p.slice(4);
+          else{ const [st,lv]=p.split(':'); rows.push([st,lv]); }
+        });
+        renderStem(el, rows, key);
+      }
+    }catch(err){ console.warn('plot', err); }
+  });
+}
+
+/* ---------------- خيارات الاختيار (MCQ) ---------------- */
+function fbFor(qid, scope){
+  return document.getElementById('fb_'+qid) || (scope&&scope.closest('.card')?scope.closest('.card').querySelector('.fb'):null);
+}
+function markCorrect(qid, pts, scope){
+  const rec=S.answers[qid]||(S.answers[qid]={});
+  const first=!rec.done;
+  rec.done=true; rec.ok=true; saveS();
+  const sol=document.getElementById('sol_'+qid); if(sol) sol.style.display='';
+  if(first){
+    const got=awardPoints(+pts||2, ' 🎉');
+    if(got){ const b=scope.getBoundingClientRect(); burst(b.left+b.width/2, b.top+b.height/2, 22); }
+    SND.correct();
+  }
+  return first;
+}
+document.querySelectorAll('.opts[data-qid]').forEach(box=>{
+  const qid=box.dataset.qid;
+  box.querySelectorAll('.opt').forEach(btn=>{
+    btn.onclick=()=>{
+      const rec=S.answers[qid];
+      if(rec && rec.done){ toast('أجبتِ عن هذا السؤال من قبل ✅ — انتقلي للسؤال التالي'); return; }
+      if(btn.dataset.ok){
+        box.querySelectorAll('.opt').forEach(b=>{ b.classList.add('locked'); if(b.dataset.ok) b.classList.add('ok'); });
+        const fb=fbFor(qid,box);
+        if(fb){ fb.className='fb good show'; fb.textContent='🎉 إجابة صحيحة! أحسنتِ — واصلِ التألق!'; }
+        markCorrect(qid, box.dataset.pts, btn);
+        if(qid==='door1q'||qid==='door2q'||qid==='door3q'){
+          setTimeout(()=>afterDoor({door1q:0,door2q:1,door3q:2}[qid]), 700);
+        }
+      }else{
+        btn.classList.add('bad'); SND.wrong();
+        const fb=fbFor(qid,box);
+        if(fb){ fb.className='fb bad show'; fb.textContent='❌ إجابة غير صحيحة — لا بأس، حاولي مرة أخرى! 💪'; }
+        setTimeout(()=>btn.classList.remove('bad'), 800);
+      }
+    };
+  });
+  /* استرجاع حالة مجاب مسبقًا */
+  const rec=S.answers[qid];
+  if(rec && rec.done){
+    box.querySelectorAll('.opt').forEach(b=>{ b.classList.add('locked'); if(b.dataset.ok) b.classList.add('ok'); });
+    const sol=document.getElementById('sol_'+qid); if(sol) sol.style.display='';
+  }
+});
+
+/* ---------------- إدخال إجابة ---------------- */
+document.querySelectorAll('.ans-row[data-qid]').forEach(row=>{
+  const qid=row.dataset.qid;
+  const input=row.querySelector('.ans-input');
+  const btn=row.querySelector('.check-btn');
+  const accepts=(row.dataset.accept||'').split(',').map(a=>norm(a)).filter(Boolean);
+  const numeric = accepts.every(a=>!isNaN(parseFloat(a)));
+  function check(){
+    const rec=S.answers[qid];
+    if(rec && rec.done){ toast('أجبتِ عن هذا السؤال من قبل ✅'); return; }
+    const val=input.value.trim();
+    if(!val){ toast('اكتبي إجابتك أولًا 🌸'); return; }
+    const nv=norm(val);
+    let ok=false;
+    if(numeric){
+      const f=normNum(val);
+      ok = f!=null && accepts.some(a=>Math.abs(parseFloat(a)-f)<1e-9);
+    }else{
+      ok = accepts.some(a=>a===nv);
+    }
+    if(ok){
+      input.classList.add('ok'); input.disabled=true; btn.disabled=true;
+      const fb=fbFor(qid,row);
+      if(fb){ fb.className='fb good show'; fb.textContent='🎉 إجابة صحيحة! أحسنتِ — واصلِ التألق!'; }
+      markCorrect(qid, row.dataset.pts, input);
+      if(qid==='warm1'){ const n=document.getElementById('warm1note'); if(n) n.style.display=''; }
+      if(qid==='storyA'||qid==='storyB'){ const s=document.getElementById('sol_story'); if(s) s.style.display=''; }
+    }else{
+      input.classList.add('bad'); SND.wrong();
+      const fb=fbFor(qid,row);
+      if(fb){ fb.className='fb bad show'; fb.textContent='❌ إجابة غير صحيحة — تحققي من أكبر قيمة وأصغر قيمة ثم حاولي مرة أخرى! 💪'; }
+      setTimeout(()=>input.classList.remove('bad'), 800);
+    }
+  }
+  btn.onclick=check;
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+  /* استرجاع */
+  const rec=S.answers[qid];
+  if(rec && rec.done){
+    input.classList.add('ok'); input.disabled=true; btn.disabled=true;
+    const sol=document.getElementById('sol_'+qid); if(sol) sol.style.display='';
+    if(qid==='warm1'){ const n=document.getElementById('warm1note'); if(n) n.style.display=''; }
+    if(qid==='storyA'||qid==='storyB'){ const s=document.getElementById('sol_story'); if(s) s.style.display=''; }
+  }
+});
+
+/* ---------------- الكشف التدريجي ---------------- */
+document.querySelectorAll('[data-reveal]').forEach(btn=>{
+  btn.onclick=()=>{
+    const wrap=document.getElementById(btn.dataset.reveal);
+    if(!wrap) return;
+    const steps=wrap.querySelectorAll('.rstep:not(.shown)');
+    if(steps.length){
+      steps[0].classList.add('shown'); SND.reveal();
+      if(wrap.querySelectorAll('.rstep:not(.shown)').length===0){
+        btn.disabled=true; btn.textContent='✅ اكتملت خطوات الحل';
+        toast('أحسنتِ! اكتملت خطوات الحل 🌟');
+      }
+    }
+  };
+});
+
+/* ---------------- التهيئة: أزرار اللغز ---------------- */
+const fbT=document.getElementById('fb_teaser');
+function showTeaserHint(){
+  document.getElementById('teaserHint').style.display='';
+  document.getElementById('teaserHint').scrollIntoView({behavior:'smooth', block:'center'});
+}
+const tA=document.getElementById('teaserA'), tB=document.getElementById('teaserB');
+if(tA) tA.onclick=()=>{ SND.reveal(); if(fbT){ fbT.className='fb info show'; fbT.textContent='🤔 انظري مرة أخرى إلى أكبر وأصغر درجة في كل مجموعة… الفرق واضح!'; } showTeaserHint(); };
+if(tB) tB.onclick=()=>{ SND.correct(); if(fbT){ fbT.className='fb good show'; fbT.textContent='👏 ملاحظة رائعة! انظري إلى الأرقام لتكتشفي حجم الفرق:'; } showTeaserHint(); };
+
+/* ---------------- لعبة عجلة الحظ ---------------- */
+const wheelSvg=document.getElementById('wheelSvg');
+const WC=['#6c5ce7','#00b8a9','#f6b93b','#e84393'];
+let wheelRot=0, spinning=false;
+(function buildWheel(){
+  if(!wheelSvg) return;
+  let html='';
+  for(let k=0;k<4;k++){
+    const a0=(k*90-90)*Math.PI/180, a1=(k*90)*Math.PI/180;
+    const x0=100+95*Math.cos(a0), y0=100+95*Math.sin(a0);
+    const x1=100+95*Math.cos(a1), y1=100+95*Math.sin(a1);
+    const am=(k*90-45)*Math.PI/180;
+    const lx=100+58*Math.cos(am), ly=100+58*Math.sin(am);
+    html+=`<path d="M100,100 L${x0},${y0} A95,95 0 0,1 ${x1},${y1} Z" fill="${WC[k]}" stroke="#fff" stroke-width="2"/>
+      <text x="${lx}" y="${ly+7}" text-anchor="middle" font-size="26" font-weight="900" fill="#fff">${k+1}</text>`;
+  }
+  html+=`<circle cx="100" cy="100" r="14" fill="#fff" stroke="#4834d4" stroke-width="3"/>`;
+  wheelSvg.innerHTML=html;
+})();
+const spinBtn=document.getElementById('spinBtn');
+if(spinBtn) spinBtn.onclick=()=>{
+  if(spinning) return;
+  spinning=true; spinBtn.disabled=true;
+  const sector=(Math.random()*4)|0;
+  const mid=sector*90+45;
+  const cur=(wheelRot%360+360)%360;
+  const delta=((270-mid-cur)%360+360)%360;
+  wheelRot += 360*4 + delta;
+  wheelSvg.style.transform=`rotate(${wheelRot}deg)`;
+  const tick=setInterval(SND.wheelTick, 95);
+  wheelSvg.addEventListener('transitionend', function h(){
+    wheelSvg.removeEventListener('transitionend', h);
+    clearInterval(tick); spinning=false; spinBtn.disabled=false;
+    const card=document.getElementById('wq'+sector);
+    document.querySelectorAll('.wq-card').forEach(c=>c.classList.remove('show'));
+    card.classList.add('show'); card.scrollIntoView({behavior:'smooth', block:'center'});
+    SND.open(); SND.reveal();
+    const m=document.getElementById('wheelMsg');
+    if(m) m.textContent='🎯 سقطت العجلة على التحدي '+ (sector+1) +' — بالتوفيق! بعد الإجابة ستظهر لك خطوات الحل.';
+    burst(innerWidth/2, innerHeight*0.3, 24);
+  }, {once:true});
+};
+
+/* ---------------- البطاقات المخفية + مؤقت التحدي ---------------- */
+document.querySelectorAll('.flip').forEach(f=>{
+  f.onclick=()=>{ f.classList.toggle('flipped'); SND.flip(); };
+});
+let ex4T=null, ex4Left=90;
+const ex4Btn=document.getElementById('ex4TimerBtn'), ex4Face=document.getElementById('ex4TimerFace');
+if(ex4Btn) ex4Btn.onclick=()=>{
+  clearInterval(ex4T); ex4Left=90;
+  ex4Face.style.display=''; ex4Btn.disabled=true;
+  SND.click();
+  ex4T=setInterval(()=>{
+    ex4Left--;
+    ex4Face.innerHTML=`<span class="eq">${ex4Left}</span> ثانية`;
+    if(ex4Left<=10) ex4Face.style.color='var(--red)';
+    if(ex4Left<=0){ clearInterval(ex4T); SND.wrong(); toast('⏰ انتهى وقت التحدي — يمكنك المتابعة بلا مؤقت'); }
+  },1000);
+};
+
+/* ---------------- صندوق المفاجآت ---------------- */
+document.querySelectorAll('.sbox[data-box]').forEach(b=>{
+  b.onclick=()=>{
+    const i=+b.dataset.box;
+    b.classList.add('done'); b.querySelector('.emoji').textContent='✅';
+    const card=document.getElementById('sq'+i);
+    if(card){ card.classList.add('show'); card.scrollIntoView({behavior:'smooth', block:'center'}); }
+    SND.open(); SND.reveal();
+  };
+});
+
+/* ---------------- لعبة المطابقة ---------------- */
+let selTerm=null;
+document.querySelectorAll('#mTerms .mchip').forEach(c=>{
+  c.onclick=()=>{
+    if(c.classList.contains('paired')) return;
+    document.querySelectorAll('#mTerms .mchip').forEach(x=>x.classList.remove('sel'));
+    c.classList.add('sel'); selTerm=c; SND.click();
+  };
+});
+document.querySelectorAll('#mDefs .mchip').forEach(c=>{
+  c.onclick=()=>{
+    if(c.classList.contains('paired')) return;
+    if(!selTerm){ toast('اختاري المفهوم من العمود الأيمن أولًا 👉'); return; }
+    if(selTerm.dataset.pair===c.dataset.pair){
+      selTerm.classList.remove('sel'); selTerm.classList.add('paired'); c.classList.add('paired');
+      selTerm=null; SND.correct();
+      const fb=document.getElementById('fb_match');
+      const done=document.querySelectorAll('#mTerms .mchip.paired').length;
+      if(fb){ fb.className='fb good show'; fb.textContent=`✅ مطابقة صحيحة! (${done} من 5)`; }
+      if(done===5 && !S.answers.matchGame?.done){
+        S.answers.matchGame={done:true, ok:true}; saveS();
+        SND.win(); celebrate();
+        awardPoints(3, ' 🧩 أكملتِ المطابقة!');
+        if(fb){ fb.textContent='🏆 أكملتِ جميع المطابقات — مبروك! 🎉'; }
+      }
+    }else{
+      c.classList.add('err'); SND.wrong();
+      const fb=document.getElementById('fb_match');
+      if(fb){ fb.className='fb bad show'; fb.textContent='❌ ليست المطابقة الصحيحة — فكّري مرة أخرى!'; }
+      setTimeout(()=>c.classList.remove('err'), 700);
+    }
+  };
+});
+if(S.answers.matchGame && S.answers.matchGame.done){
+  const pairs={};
+  document.querySelectorAll('#mTerms .mchip').forEach(c=>pairs[c.dataset.pair]=c);
+  document.querySelectorAll('#mDefs .mchip').forEach(c=>{
+    const t=pairs[c.dataset.pair];
+    if(t){ t.classList.add('paired'); c.classList.add('paired'); }
+  });
+  const fb=document.getElementById('fb_match'); if(fb){ fb.className='fb good show'; fb.textContent='🏆 أكملتِ جميع المطابقات! 🎉'; }
+}
+
+/* ---------------- غرفة الهروب ---------------- */
+const doorEls=[document.getElementById('door0'),document.getElementById('door1'),document.getElementById('door2')];
+const dqEls=[document.getElementById('dq0'),document.getElementById('dq1'),document.getElementById('dq2')];
+function syncDoors(){
+  const d=Math.min(S.door||0, 3);
+  for(let i=0;i<3;i++){
+    if(i<d){ doorEls[i].classList.add('open'); doorEls[i].classList.remove('locked'); dqEls[i].classList.add('show'); }
+    else if(i===d){ doorEls[i].classList.add('act'); dqEls[i].classList.add('show'); }
+  }
+  if(d>=3){
+    const t=document.getElementById('treasure'); if(t) t.classList.add('show');
+  }
+}
+function afterDoor(i){
+  doorEls[i].classList.remove('act'); doorEls[i].classList.add('open');
+  SND.door(); toast(`🔓 الباب ${i+1} انفتح!`);
+  burst(innerWidth/2, innerHeight*0.4, 30);
+  S.door=Math.max(S.door||0, i+1); saveS();
+  if(i+1<3){ doorEls[i+1].classList.add('act'); dqEls[i+1].classList.add('show'); dqEls[i+1].scrollIntoView({behavior:'smooth', block:'center'}); }
+  else{
+    const t=document.getElementById('treasure');
+    if(t){ t.classList.add('show'); t.scrollIntoView({behavior:'smooth', block:'center'}); }
+    celebrate();
+    if(!S.answers.treasure?.done){ S.answers.treasure={done:true,ok:true}; saveS(); awardPoints(5, ' 💎 فتحتِ غرفة الهروب!'); }
+  }
+}
+/* مزامنة الحالة المحفوظة مع الأبواب */
+(function(){
+  let d=0;
+  ['door1q','door2q','door3q'].forEach(q=>{ if(S.answers[q] && S.answers[q].done) d++; });
+  S.door=Math.max(S.door||0, d); saveS();
+  syncDoors();
+})();
+
+/* ---------------- نتيجة المراجعة القبلية ---------------- */
+function fillReviewResult(){
+  const ids=['rev1','rev2','rev3','rev4','rev5','rev6'];
+  let c=0; ids.forEach(q=>{ if(S.answers[q] && S.answers[q].done && S.answers[q].ok) c++; });
+  document.getElementById('revScore').textContent=`نتيجتك في المراجعة: ${c} من 6 ✨`;
+  const em=document.getElementById('revEmoji'), msg=document.getElementById('revMsg');
+  if(c===6){ em.textContent='🏆'; msg.textContent='ممتازة! 6 من 6 — مهاراتك السابقة رائعة، وأنتِ جاهزة تمامًا للدرس الجديد!'; }
+  else if(c>=4){ em.textContent='🌟'; msg.textContent='أداء جيد جدًا! تذكّري قليلًا من التفاصيل وستتألقين في الدرس الجديد.'; }
+  else{ em.textContent='💪'; msg.textContent='لا بأس أبدًا! هذه الأسئلة كانت للتذكير فقط — ستتقنين المفاهيم من جديد في هذا الدرس.'; }
+  if(!S.answers.__revShown){ S.answers.__revShown={done:true,ok:true}; saveS(); if(c>=4){ SND.win(); burst(innerWidth/2,innerHeight*0.35,36);} }
+}
+
+/* ---------------- فكّري خارج الصندوق ---------------- */
+const thinkBtn=document.getElementById('thinkSubmit');
+if(thinkBtn) thinkBtn.onclick=()=>{
+  const box=document.getElementById('thinkBox');
+  const fb=document.getElementById('fb_think');
+  if(!box.value.trim()){ fb.className='fb bad show'; fb.textContent='اكتبي فكرتك أولًا — كل رأي له قيمة! 🌸'; return; }
+  fb.className='fb good show'; fb.textContent='🌟 تفكير عميق ورائع! قارني ما كتبتِه بفكرة الإجابة النموذجية أدناه.';
+  document.getElementById('thinkModel').style.display='';
+  SND.reveal();
+  if(!S.answers.thinkOut?.done){
+    S.answers.thinkOut={done:true, ok:true}; saveS();
+    awardPoints(3, ' 🧠 سؤال التفكير الإبداعي');
+    burst(innerWidth/2, innerHeight*0.4, 26);
+  }
+};
+
+/* ---------------- التأمل الذاتي ---------------- */
+document.querySelectorAll('.ref-chips').forEach(grp=>{
+  const key=grp.dataset.ref;
+  (S.reflection[key]||[]).forEach(txt=>{
+    grp.querySelectorAll('.rchip').forEach(ch=>{ if(ch.textContent.trim()===txt) ch.classList.add('sel'); });
+  });
+  grp.querySelectorAll('.rchip').forEach(ch=>{
+    ch.onclick=()=>{ ch.classList.toggle('sel'); SND.click(); };
+  });
+});
+const refBtn=document.getElementById('reflectSave');
+if(refBtn) refBtn.onclick=()=>{
+  document.querySelectorAll('.ref-chips').forEach(grp=>{
+    S.reflection[grp.dataset.ref]=Array.from(grp.querySelectorAll('.rchip.sel')).map(c=>c.textContent.trim());
+  });
+  saveS(); SND.correct(); toast('🌸 تم حفظ تأملك — شكرًا لصراحتك!');
+};
+
+/* ---------------- شريحة الختام ---------------- */
+function fillClosing(){
+  const sc=document.getElementById('finalScore');
+  if(sc) sc.textContent=S.earnedTotal;
+  const stars=document.getElementById('finalStars'), msg=document.getElementById('finalMsg');
+  const n = S.earnedTotal>=100?3 : S.earnedTotal>=55?2 : 1;
+  stars.textContent='⭐'.repeat(n)+'☆'.repeat(3-n);
+  msg.textContent = n===3? 'أداء بطلي! استغللتِ كل الأنشطة بامتياز! 🏆'
+                  : n===2? 'عمل رائع! أعيدي بعض الأنشطة لتصلي إلى 3 نجوم! 🌟'
+                  : 'بداية طيبة! أعيدي الأنشطة وتألقي أكثر! 💪';
+}
+const celBtn=document.getElementById('btnCelebrate');
+if(celBtn) celBtn.onclick=celebrate;
+const redoBtn=document.getElementById('btnRedo');
+if(redoBtn) redoBtn.onclick=()=>{
+  if(confirm('إعادة كل الأنشطة؟ (ستُمسح إجاباتك المسبقة، وتبقى نقاط الطالبات كما هي)')){
+    S.answers={}; S.quiz={i:0,answers:{}}; S.earnedTotal=0; S.matchDone=false; S.door=0; S.thinkDone=false;
+    saveS(); location.reload();
+  }
+};
+const rvBtn=document.getElementById('btnReviewQ');
+if(rvBtn) rvBtn.onclick=openMenu;
+slides[cur].addEventListener('transitionend', ()=>{});
+</script>
+<script>
+/* ============================================================
+   التقويم الختامي — أسئلة الكتاب (الاختبار من متعدد + تمارين 16)
+============================================================ */
+const QUIZ=[
+ {t:'الفرق بين أكبر المفرزات وأصغرها لمجموعة من المفرزات يسمى ............',
+  opts:['المدى','الوسط الحسابي','الوسيط','المنوال'], ok:0},
+ {t:'المدى لمجموعة القيم: <span class="eq"><b>23 ، 22 ، 15 ، 18 ، 17</b></span> هو ............',
+  opts:['8','18','19','23'], ok:0},
+ {t:'مدى مجموعة القيم: <span class="eq"><b>23 ، 61 ، 43 ، 20 ، 17 ، 35 ، 29</b></span> يساوي ............',
+  opts:['6','44','35','61'], ok:1},
+ {t:'إذا كانت <span class="eq"><b>67</b></span> هي أكبر مفرزات مجموعة ما وكان المدى يساوي <span class="eq"><b>27</b></span>، فإن أصغر مفرزات هذه المجموعة هي ............',
+  opts:['67','40','27','94'], ok:1},
+ {t:'ما مدى مجموعة البيانات في الشكل الآتي؟',
+  plot:'dot:220|270|5|220:2,230:1,240:2,245:1,250:3,260:2,270:1',
+  opts:['50','220','245','270'], ok:0},
+ {t:'سُجلّ عدد الزوار بالألوف في عدة أيام، لعمل دراسة إحصائية، وكانت النتائج في جدول تكراري بسيط كالآتي:',
+  table:[['الأيام','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'],['عدد الزوار (بالألوف)','19','17','11','18','22','23','15']],
+  t2:'ما مدى عدد الزوار خلال هذه الأيام؟',
+  opts:['12','15','12000','15000'], ok:0},
+ {t:'من مخطط الساق والأوراق الآتي، ما قيمة المدى؟',
+  plot:'stem:26:14,27:467,28:789,29:23,KEY:المفتاح: 27|6 تعني 27.6',
+  opts:['3.6','3.4','3.2','3'], ok:2},
+ {t:'أكثر المجموعات الآتية تشتتًا هي المجموعة ............',
+  opts:['28 ، 17 ، 30 ، 36 ، 20','20 ، 19 ، 29 ، 37 ، 43','31 ، 35 ، 26 ، 37 ، 41','25 ، 39 ، 19 ، 5 ، 27'], ok:3},
+ {t:'أوجدي قيمة <span class="eq">k</span> التي تجعل مدى مجموعة القيم: <span class="eq"><b>17 ، 12 ، 19 ، k ، 18 ، 15 ، 11</b></span> يساوي <span class="eq"><b>13</b></span>',
+  input:true, accept:['24','6'], hint:'فكّري: ماذا لو كانت k أكبر من جميع القيم؟ وماذا لو كانت أصغرها؟'},
+ {t:'إذا كان المدى للقيم: <span class="eq"><b>21 ، X + 15 ، 2 ، 5 ، 4 ، 7</b></span> يساوي <span class="eq"><b>20</b></span> حيث <span class="eq">X</span> عدد صحيح موجب، أوجدي قيمة: <span class="eq">X</span>',
+  input:true, accept:['7']},
+ {t:'أوجدي المدى الربيعي لمجموعة القيم: <span class="eq"><b>34 ، 25 ، 46 ، 17 ، 29 ، 16 ، 32 ، 33</b></span>',
+  input:true, accept:['12.5','25/2'], hint:'رتبي القيم تصاعديًا أولًا، ثم أوجدي Q₁ وQ₃ (القيم المرتبة: 16 ، 17 ، 25 ، 29 ، 32 ، 33 ، 34 ، 46)'}
+];
+const qBox=document.getElementById('quizQBox'), qDots=document.getElementById('quizDots');
+const qPrev=document.getElementById('quizPrev'), qNext=document.getElementById('quizNext');
+const qFinish=document.getElementById('quizFinish'), qRetry=document.getElementById('quizRetry');
+const qResult=document.getElementById('quizResult');
+
+function quizAnswered(i){ return S.quiz.answers[i]!=null; }
+function quizCount(){ let c=0; for(let i=0;i<QUIZ.length;i++) if(quizAnswered(i)) c++; return c; }
+
+function renderDots(){
+  qDots.innerHTML='';
+  QUIZ.forEach((q,i)=>{
+    const d=document.createElement('button');
+    d.className='qdot'+(quizAnswered(i)?(S.quiz.answers[i].ok?' right':' wrong'):'')+(i===S.quiz.i?' cur':'');
+    d.textContent=i+1;
+    d.onclick=()=>{ S.quiz.i=i; saveS(); renderQuizQ(); SND.click(); };
+    qDots.appendChild(d);
+  });
+}
+function renderQuizQ(){
+  const i=S.quiz.i, q=QUIZ[i], a=S.quiz.answers[i];
+  qResult.classList.remove('show'); qResult.innerHTML='';
+  let html=`<div class="quiz-q">📝 السؤال ${i+1} من ${QUIZ.length}:<br>${q.t}</div>`;
+  if(q.plot) html+=`<div class="plot" data-plot="${q.plot}" style="max-width:640px"></div>`;
+  if(q.table){
+    html+=`<div class="tbl-wrap"><table class="tt">`;
+    q.table.forEach((r,ri)=>{ html+=`<tr>${r.map((c,ci)=>ci===0?`<th>${c}</th>`:(ri===0?`<th>${c}</th>`:`<td>${c}</td>`)).join('')}</tr>`; });
+    html+=`</table></div>`;
+  }
+  if(q.t2) html+=`<div class="quiz-q" style="margin-top:8px">${q.t2}</div>`;
+  if(q.opts){
+    html+=`<div class="opts" style="max-width:640px">`+q.opts.map((o,oi)=>{
+      let cls='opt';
+      if(a){ if(oi===q.ok) cls+=' ok locked'; else if(oi===a.val && !a.ok) cls+=' bad locked'; else cls+=' locked'; }
+      return `<button class="${cls}" data-oi="${oi}">${o}</button>`;
+    }).join('')+`</div>`;
+    if(a && !a.ok) html+=`<div class="fb bad show">❌ إجابة غير صحيحة — الصحيحة: <b>${q.opts[q.ok]}</b></div>`;
+    if(a && a.ok) html+=`<div class="fb good show">🎉 إجابة صحيحة! +3 نقاط</div>`;
+  }else{
+    html+=`<div class="ans-row" style="max-width:640px">
+      <input class="ans-input" id="quizInput" type="text" inputmode="numeric" placeholder="اكتبي إجابتك هنا" autocomplete="off" ${a?'disabled':''}>
+      <button class="btn check-btn" id="quizCheck" ${a?'disabled':''}>✔ تحققي</button></div>`;
+    if(q.hint && !a) html+=`<div class="fb info show" style="max-width:640px">💡 تلميح: ${q.hint}</div>`;
+    if(a) html+= a.ok? `<div class="fb good show">🎉 إجابة صحيحة! +3 نقاط</div>`
+                     : `<div class="fb bad show">❌ إجابتك: <b>${a.val}</b> — الإجابات الصحيحة: <b>${q.accept.join(' أو ')}</b></div>`;
+  }
+  qBox.innerHTML=html;
+  renderDots();
+  renderPlotsIn(qBox);
+  qPrev.disabled = i===0;
+  qNext.style.display = i===QUIZ.length-1 ? 'none':'';
+  qFinish.style.display = '';
+  qFinish.textContent = `🏁 عرض النتيجة (${quizCount()}/${QUIZ.length})`;
+  if(q.opts){
+    qBox.querySelectorAll('.opt').forEach(b=>{
+      b.onclick=()=>{
+        if(quizAnswered(i)){ toast('أجبتِ عن هذا السؤال من قبل ✅'); return; }
+        const oi=+b.dataset.oi, ok = oi===q.ok;
+        S.quiz.answers[i]={val:oi, ok}; saveS();
+        if(ok && !S.answers['quiz_'+i]){
+          S.answers['quiz_'+i]={done:true, ok:true}; saveS();
+          awardPoints(3, ' 🏆 التقويم الختامي');
+        }
+        if(ok){ SND.correct(); burst(innerWidth/2, innerHeight*0.4, 22); } else SND.wrong();
+        renderQuizQ();
+      };
+    });
+  }else{
+    const inp=document.getElementById('quizInput'), cb=document.getElementById('quizCheck');
+    if(inp && cb){
+      const check=()=>{
+        const v=inp.value.trim();
+        if(!v){ toast('اكتبي إجابتك أولًا 🌸'); return; }
+        const f=normNum(v);
+        const ok = q.accept.some(acc=>{
+          if(acc==='25/2'){ return f!=null && Math.abs(f-12.5)<1e-9; }
+          return f!=null && Math.abs(parseFloat(acc)-f)<1e-9;
+        });
+        S.quiz.answers[i]={val:v, ok}; saveS();
+        if(ok && !S.answers['quiz_'+i]){
+          S.answers['quiz_'+i]={done:true, ok:true}; saveS();
+          awardPoints(3, ' 🏆 التقويم الختامي');
+        }
+        if(ok){ SND.correct(); burst(innerWidth/2, innerHeight*0.4, 22); } else SND.wrong();
+        renderQuizQ();
+      };
+      cb.onclick=check;
+      inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+      if(a) inp.value=a.val;
+    }
+  }
+}
+qPrev.onclick=()=>{ if(S.quiz.i>0){ S.quiz.i--; saveS(); renderQuizQ(); SND.click(); } };
+qNext.onclick=()=>{ if(S.quiz.i<QUIZ.length-1){ S.quiz.i++; saveS(); renderQuizQ(); SND.click(); } };
+qFinish.onclick=()=>{
+  const c=quizCount();
+  if(c<QUIZ.length && !confirm(`أجبتِ عن ${c} من ${QUIZ.length} أسئلة. هل تريدين عرض النتيجة الآن؟`)) return;
+  let okN=0; QUIZ.forEach((q,i)=>{ if(quizAnswered(i) && S.quiz.answers[i].ok) okN++; });
+  const pct=Math.round(okN/QUIZ.length*100);
+  const stars = pct>=85?'⭐⭐⭐⭐⭐' : pct>=70?'⭐⭐⭐⭐' : pct>=50?'⭐⭐⭐' : '⭐⭐';
+  const msg = pct===100?'🎯 علامة كاملة! أنتِ بطلات التقويم الختامي!'
+            : pct>=70?'🌟 نتيجة رائعة! راجعي الأسئلة الخاطئة وستصلين للعلامة الكاملة.'
+            : pct>=50?'💪 بداية جيدة! أعيدي المحاولة بعد مراجعة الملخص.'
+            : 'لا بأس! راجعي الشرح ثم أعيدي المحاولة — التعلم رحلة! 🌸';
+  let wrongs='';
+  QUIZ.forEach((q,i)=>{
+    if(quizAnswered(i) && !S.quiz.answers[i].ok) wrongs+=`<button class="mlink" data-wq="${i}">سؤال ${i+1} ✗</button>`;
+  });
+  qResult.innerHTML=`<div class="card tint" style="text-align:center">
+    <h3 style="margin:6px 0">نتيجتك في التقويم الختامي</h3>
+    <div style="font-size:clamp(30px,6vw,52px); font-weight:900; color:var(--c1)" class="eq">${okN} / ${QUIZ.length}</div>
+    <div class="stars">${stars}</div>
+    <p class="lead">${msg} (النسبة: ${pct}%)</p>
+    ${wrongs?`<p class="lead" style="font-size:.9em">اضغطي على أي سؤال خاطئ لمراجعته:</p><div class="menu-links" style="justify-content:center">${wrongs}</div>`:''}
+  </div>`;
+  qResult.classList.add('show');
+  qResult.scrollIntoView({behavior:'smooth', block:'center'});
+  qResult.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>{ S.quiz.i=+b.dataset.wq; saveS(); renderQuizQ(); window.scrollTo(0,0); slides[cur].scrollTop=0; SND.click(); });
+  if(pct>=70){ celebrate(); }
+};
+qRetry.onclick=()=>{
+  if(confirm('إعادة محاولة التقويم الختامي؟ (النقاط المكتسبة سابقًا لن تُحتسب مرة أخرى)')){
+    S.quiz={i:0, answers:{}}; saveS(); renderQuizQ(); toast('🔄 حظًا موفقًا في المحاولة الجديدة!');
+  }
+};
+renderQuizQ();
+
+/* ---------------- لعبة اختاري تحديك ---------------- */
+document.querySelectorAll('[data-level]').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.lv-card').forEach(c=>c.style.display='none');
+    const el=document.getElementById('lv'+b.dataset.level);
+    if(el){ el.style.display=''; el.scrollIntoView({behavior:'smooth', block:'center'}); }
+    SND.click();
+    toast(b.textContent.trim()+' — بالتوفيق! 🎯');
+  };
+});
+
+/* ---------------- عجلة الحظ: مراعاة وضع تقليل الحركة ---------------- */
+const spinFallback = (sector, tick)=>{
+  setTimeout(()=>{
+    clearInterval(tick);
+    spinning=false; spinBtn.disabled=false;
+    const card=document.getElementById('wq'+sector);
+    document.querySelectorAll('.wq-card').forEach(c=>c.classList.remove('show'));
+    card.classList.add('show'); card.scrollIntoView({behavior:'smooth', block:'center'});
+    SND.open(); SND.reveal();
+    const m=document.getElementById('wheelMsg');
+    if(m) m.textContent='🎯 سقطت العجلة على التحدي '+ (sector+1) +' — بالتوفيق! بعد الإجابة ستظهر لك خطوات الحل.';
+    burst(innerWidth/2, innerHeight*0.3, 24);
+  }, 700);
+};
+const _origSpin = spinBtn ? spinBtn.onclick : null;
+if(spinBtn) spinBtn.onclick=()=>{
+  if(spinning) return;
+  spinning=true; spinBtn.disabled=true;
+  const sector=(Math.random()*4)|0;
+  const mid=sector*90+45;
+  const cur=(wheelRot%360+360)%360;
+  const delta=((270-mid-cur)%360+360)%360;
+  wheelRot += 360*4 + delta;
+  wheelSvg.style.transform=`rotate(${wheelRot}deg)`;
+  const tick=setInterval(SND.wheelTick, 95);
+  if(S.reduceMotion){ spinFallback(sector, tick); return; }
+  wheelSvg.addEventListener('transitionend', function h(){
+    wheelSvg.removeEventListener('transitionend', h);
+    clearInterval(tick); spinning=false; spinBtn.disabled=false;
+    const card=document.getElementById('wq'+sector);
+    document.querySelectorAll('.wq-card').forEach(c=>c.classList.remove('show'));
+    card.classList.add('show'); card.scrollIntoView({behavior:'smooth', block:'center'});
+    SND.open(); SND.reveal();
+    const m=document.getElementById('wheelMsg');
+    if(m) m.textContent='🎯 سقطت العجلة على التحدي '+ (sector+1) +' — بالتوفيق! بعد الإجابة ستظهر لك خطوات الحل.';
+    burst(innerWidth/2, innerHeight*0.3, 24);
+  }, {once:true});
+};
+
+/* ---------------- التهيئة الأولى ---------------- */
+document.getElementById('btnRedo').addEventListener('click', ()=>{});
+syncDoors();
+goTo(Math.min(S.slide||0, TOTAL-1), false);
+</script>
+</body>
+</html>
